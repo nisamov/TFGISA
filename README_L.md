@@ -1,386 +1,382 @@
-# Anteproyecto TFG ISA: Despliegue y detección de vulnerabilidades
+# TFG ISA: despliegue, seguridad y funcionamiento de Hikarune
 
-**Ciclo:** Administración de Sistemas Informáticos en Red (ASIR/ISA)
-**Módulo:** Proyecto de Administración de Sistemas Informáticos en Red
-**Autores:** Andrés Ruslan Abadías Otal (`@nisamov`) y Vladyslav Ostroushko (`@vuladisulavu-dot`)
-**Centro:** IES Sierra de Guara
+**Ciclo:** Administración de Sistemas Informáticos en Red (ASIR/ISA)  
+**Módulo:** Proyecto de Administración de Sistemas Informáticos en Red  
+**Autores:** Andrés Ruslan Abadías Otal (`@nisamov`) y Vladyslav Ostroushko (`@vuladisulavu-dot`)  
+**Centro:** IES Sierra de Guara  
+**Fecha:** diciembre de 2026
+
+> **Público objetivo:** jóvenes de 16 a 35 años y empresas locales que buscan acercarse directamente a sus usuarios, mostrar catálogos y destacar su identidad. La edad mínima del servicio será 16 años.
 
 <div style="page-break-after: always;"></div>
 
 ## Índice
 
-- [1. Definición de la idea de proyecto y justificación](#1-definición-de-la-idea-de-proyecto-y-justificación)
-- [2. Análisis del sector productivo y entorno empresarial](#2-análisis-del-sector-productivo-y-entorno-empresarial)
-- [3. Estudio de viabilidad técnica y arquitectura del sistema](#3-estudio-de-viabilidad-técnica-y-arquitectura-del-sistema)
-- [4. Estimación de recursos y presupuesto económico inicial](#4-estimación-de-recursos-y-presupuesto-económico-inicial)
-- [5. Guion de trabajo y calidad del diseño](#5-guion-de-trabajo-y-calidad-del-diseño)
+1. [Definición de la idea de proyecto y justificación](#1-definición-de-la-idea-de-proyecto-y-justificación)
+2. [Análisis del sector productivo y entorno empresarial](#2-análisis-del-sector-productivo-y-entorno-empresarial)
+3. [Estudio de viabilidad técnica y arquitectura del sistema](#3-estudio-de-viabilidad-técnica-y-arquitectura-del-sistema)
+4. [Estimación de recursos y presupuesto económico inicial](#4-estimación-de-recursos-y-presupuesto-económico-inicial)
+5. [Guion de trabajo y calidad del diseño](#5-guion-de-trabajo-y-calidad-del-diseño)
+6. [Fuentes y documentación consultada](#6-fuentes-y-documentación-consultada)
 
 <div style="page-break-after: always;"></div>
 
-## 1. Definición de la idea de proyecto y justificación
+# 1. Definición de la idea de proyecto y justificación
 
-### 1.1. Justificación y contexto
+## 1.1. Justificación y contexto
 
-Las pymes suelen tener un parque informático heterogéneo (servidores Linux, equipos Windows de usuario) que crece sin control de configuración. Nadie sabe con precisión qué puertos están abiertos, qué paquetes están desactualizados, qué ficheros tienen permisos excesivos o si SSH está bien configurado. Las auditorías de seguridad externas son caras y puntuales, de modo que la empresa trabaja meses con vulnerabilidades que nadie ha medido.
+Hikarune es una red social de comunicación que combina mensajes directos, comunidades, canales públicos y privados, foros, perfiles, personalización, moderación automática, roles jerárquicos y herramientas de administración. Está diseñada para jóvenes de 16 a 35 años y contempla canales de voz y llamadas como fase técnica posterior.
 
-La carencia tecnológica concreta del cliente es doble:
+El problema que aborda el proyecto no es solo la comunicación, sino también el control de la infraestructura: la plataforma debe admitir cuentas reales, mantener los datos disponibles, separar las tareas administrativas del chat, proteger archivos y mensajes, y permitir actualizaciones sin perder la base de datos.
 
-- No dispone de un inventario ni de una auditoría de seguridad periódica y automatizada de sus equipos Linux y Windows.
-- Su servicio web corporativo está en un único servidor sin redundancia, sin protección frente a fuerza bruta y con el certificado TLS renovado a mano.
+El proyecto se propone como una solución propia y desplegable, frente a servicios externos que no permiten decidir por completo dónde se guardan los datos ni cómo se administra la moderación. La aplicación se estructura en cuatro elementos principales:
 
-El proyecto propone una plataforma que audita de forma centralizada y repetible todos los equipos, genera informes por equipo y propone (sin aplicar automáticamente) las correcciones, y que además despliega un servicio web con alta disponibilidad y bastionado básico.
+- servidor Python con API, SQLite y funciones en tiempo real;
+- cliente web adaptado a escritorio y móvil;
+- aplicación de escritorio mediante Electron;
+- despliegue con Docker, nginx o servicios del sistema.
 
-### 1.2. Objetivos del proyecto
+El servicio debe resultar sencillo para usuarios entre 16 y 35 años, pero su administración debe ser profesional. Por ello, la moderación ordinaria dentro del chat se separa del resto de cuentas y se centraliza en un panel de Staff protegido.
 
-**Objetivo general:** diseñar e implantar una plataforma de auditoría automatizada de seguridad para equipos Linux y Windows, centralizada en un servidor principal con Ansible y Lynis, junto con un servicio web de alta disponibilidad bastionado.
+## 1.2. Objetivos del proyecto
 
-**Objetivos específicos (medibles):**
+**Objetivo general:** diseñar, desplegar, asegurar, actualizar y documentar Hikarune como una red social para jóvenes de 16 a 35 años y empresas locales, con perfiles personalizados, roles jerárquicos, puntos internos, moderación automática, conexión entre plataformas, comunicación por texto y voz, catálogos comerciales, herramientas avanzadas de administración y decoración de comunidades, aplicaciones para móvil, Windows y Linux, y una estructura capaz de funcionar en servidores reales.
 
-- Auditar el 100 % de los equipos inventariados (servidores Linux y clientes Windows) en cada ejecución programada.
-- Generar por cada equipo un paquete `equipoIP.tar.gz` con el informe completo, el resumen y un script de remediación propuesto.
-- Completar un ciclo de auditoría de 40 equipos en un máximo de 30 minutos.
-- Detectar, en Linux, posibles vías de escalada de privilegios (binarios SUID/SGID, `sudoers` laxos, ficheros con escritura global), puertos abiertos y puertos abiertos sin uso, y permisos excesivos en archivos y directorios críticos.
-- Generar una propuesta de configuración SSH recomendada para cada servidor y comparar la actual con ella.
-- Desplegar un servicio web con dos nodos y una IP virtual, con conmutación ante fallo en 5 segundos o menos.
-- Instalar y configurar `fail2ban` (baneo tras 5 intentos fallidos) y `certbot` con renovación automática del certificado.
-- Subir el índice de hardening de Lynis de los servidores Linux en al menos 15 puntos respecto a la medición inicial, hasta un mínimo de 75.
+**Objetivos específicos medibles:**
 
-### 1.3. Alcance y delimitación
+| Nº | Objetivo | Indicador de logro |
+|---|---|---|
+| OE1 | Desplegar Hikarune accesible por HTTPS | Registro DNS activo, certificado válido y respuesta HTTP 200 en el dominio público |
+| OE2 | Diferenciar los dominios de aplicación y administración | `chat.hikarune.online` o `hikarune.online` sirve la web y `mod.hikarune.online` sirve el panel Staff |
+| OE3 | Mantener los datos y los archivos | Copias de la base de datos y de `hikarune-data` antes y después de la actualización |
+| OE4 | Permitir comunidades reales | Al menos dos usuarios pueden crear o entrar en espacios, canales y mensajes con permisos distintos |
+| OE5 | Proteger las cuentas | Contraseñas con scrypt, sesiones con hash, cookies seguras y protección CSRF |
+| OE6 | Integrar moderación profesional | Auditoría, altas y bajas, sanciones, roles y permisos accesibles desde Staff |
+| OE7 | Validar archivos multimedia | Rechazo inmediato de archivos ejecutables o peligrosos y análisis posterior configurable |
+| OE8 | Automatizar la actualización | Actualización Docker con copia previa y restauración si el contenedor no inicia |
+| OE9 | Mantener una aplicación mantenible | Documentación de instalación, variables, copias, migraciones y resolución de incidencias |
+| OE10 | Aplicar la edad mínima de 16 años | Bloquear registro a menores de 16 años y mantener políticas y formularios actualizados |
 
-**Incluye (SÍ se va a instalar y configurar):**
+## 1.3. Alcance y delimitación
 
-- Servidor de gestión con Ansible y repositorio central de informes.
-- Despliegue de Lynis en servidores Linux y de una herramienta de auditoría de hardening en clientes Windows, ambos gestionados con Ansible.
-- Recolección centralizada de resultados en `equipoIP.tar.gz`.
-- Clúster web de dos nodos (HAProxy + keepalived), `fail2ban` y `certbot`.
-- Virtualización, red segmentada (VLAN), firewall perimetral y copias de seguridad de la plataforma.
+**Incluye:**
 
-**Queda explícitamente fuera:**
+- registro e inicio de sesión;
+- cuentas, perfiles, avatares, banners y preferencias personales;
+- comunidades, canales, categorías, foros, hilos y mensajes privados;
+- roles, permisos, invitaciones, sanciones y registro de auditoría;
+- mensajes, reacciones, respuestas, encuestas, archivos, imágenes y GIF;
+- amigos, solicitudes, grupos personales, favoritos y mensajes guardados;
+- sistema de Bits, misiones, niveles, insignias, tienda de perfil y suscripción PRO;
+- panel independiente de Staff;
+- soporte, correo opcional, doble factor TOTP y seguridad;
+- despliegue con Docker o instalación sin Docker;
+- actualizador y preparación del cliente de escritorio;
+- copias de seguridad y migraciones automáticas.
+- sistema de roles, jerarquías y permisos por comunidad;
+- sistema de puntos internos para compras y recompensas;
+- perfiles de usuario y personalización de temas, avatares y tarjetas;
+- moderación automática mediante reglas, filtros y acciones configurables;
+- canales de voz y llamadas como objetivo técnico pendiente de una infraestructura dedicada;
+- conexión e interoperabilidad con otras plataformas mediante APIs y webhooks;
+- acceso mediante web adaptable y instalables para móvil, Windows y Linux;
+- modelo de precios accesibles, con funciones básicas gratuitas y ventajas opcionales.
 
-- Remediación automática y sin supervisión de las vulnerabilidades (el script `autorun.sh` solo se ejecuta tras aprobación del administrador).
-- Pruebas de intrusión ofensivas (pentesting) y análisis de aplicaciones web a nivel de código.
-- Servicios de correo, ERP o directorio activo del cliente.
-- Equipos macOS, móviles y dispositivos IoT.
-- Un SIEM completo con correlación de eventos en tiempo real.
+**No incluye inicialmente:**
+
+- cifrado de extremo a extremo;
+- notificaciones móviles Web Push con la aplicación cerrada;
+- una infraestructura de varios procesos o una base de datos distribuida;
+- pruebas reales de Electron en todos los sistemas operativos;
+- aceptación legal, fiscal o contable como asesoramiento jurídico;
+- publicidad comercial real y cobros reales hasta configurar pasarela y documentación legal.
+
+**Limitación arquitectónica:** el servidor está diseñado inicialmente con un proceso de Python y almacenamiento en memoria para tiempo real y límites. Esto es adecuado para cientos de usuarios, pero podría requerir rediseño si se pretende usar con miles o millones.
 
 <div style="page-break-after: always;"></div>
 
-## 2. Análisis del sector productivo y entorno empresarial
+# 2. Análisis del sector productivo y entorno empresarial
 
-### 2.1. Caracterización de la empresa/entidad cliente
+## 2.1. Caracterización de la entidad y usuarios
 
-**Ficha de identificación básica**
+Hikarune puede utilizarse como red comunitaria general, como plataforma de comunicación para proyectos y grupos pequeños y como espacio de contacto directo para empresas locales. Estas empresas pueden acercarse a usuarios potenciales, mostrar catálogos, presentar novedades y abrir conversaciones sin intermediarios ni pasos innecesarios. Los usuarios pueden llegar directamente a la comunidad de la empresa desde enlaces, invitaciones o búsquedas, acceder a sus productos y contactar con ella.
 
-- **Nombre de la empresa:** Suministros Industriales Gállego S.L. (ficticia).
-- **Sector de actividad:** distribución de material industrial y ferretería profesional.
-- **Tamaño y tipo:** pequeña empresa (38 empleados, facturación inferior a 10 M€).
-- **Ubicación geográfica:** sede principal en Zaragoza (polígono industrial) y sede secundaria en Huesca (Polígono Monzú); 6 comerciales en movilidad.
+La plataforma ofrece a las empresas múltiples herramientas de administración y decoración: perfiles públicos, insignias, roles, canales, banners, colores, eventos, catálogo visual, respuestas automatizadas y moderación. Así pueden diferenciarse de la competencia, crear una identidad reconocible y organizar la relación con su comunidad.
 
-**Organigrama y perfil de los usuarios**
+| Perfil | Edad aproximada | Necesidad principal |
+|---|---:|---|
+| Estudiantes y jóvenes | 16–18 años | Participar con seguridad, descubrir comunidades y comunicarse desde el móvil |
+| Usuarios jóvenes | 18–25 años | Personalizar perfiles, compartir contenido y crear grupos de interés |
+| Creadores y administradores | 16–35 años | Gestionar comunidades, moderar y programar actividades |
+| Profesionales | 25–35 años | Comunicación rápida, privacidad, organización y automatización |
+| Personal técnico | Todos los rangos indicados | Despliegue, mantenimiento, copias, seguridad y soporte |
+| Empresas locales | 16–35 años de sus clientes | Mostrar catálogos, atender usuarios, publicar novedades y diferenciar su comunidad |
 
-- **Dirección / Gerencia:** 3 usuarios, necesitan movilidad, máxima seguridad y acceso a información estratégica.
-- **Administración y gestión:** 9 usuarios con ERP, contabilidad y nóminas; manejan datos personales y financieros (RGPD).
-- **Almacén / Operaciones:** 17 usuarios con terminales de radiofrecuencia y escáneres; necesitan sistemas sencillos y red estable.
-- **Comerciales / teletrabajo:** 9 usuarios externos con portátiles y móviles.
+El rango comienza en 16 años. El registro debe impedir que menores de esa edad creen una cuenta y debe comprobar edad mínima, términos, política de privacidad y límites de comunidad.
 
-**Mapa funcional del negocio**
+## 2.2. Organigrama funcional
 
-El comercial toma el pedido en la aplicación web corporativa (servicio alojado en el clúster web) → el pedido llega al ERP del servidor central → el almacén recibe la orden de preparación en su terminal → se genera la factura y la etiqueta de envío. Si la web o el servidor central caen, la empresa no factura ni expide.
+- **Propietario o operador:** administra la plataforma y los dominios.
+- **Personal de Staff:** mantiene usuarios, comunidades, seguridad, pagos y auditoría.
+- **Administrador de comunidad:** configura canales, roles y permisos dentro de su espacio.
+- **Moderador:** atiende sanciones, contenido y registro de auditoría.
+- **Desarrollador de bots:** crea o gestiona bots autorizados para su comunidad.
+- **Usuario:** participa en chats, perfiles y comunidades.
 
-**Traducción de la estructura en necesidades técnicas**
+## 2.3. Necesidades y oportunidades
 
-| Departamento | Herramienta / software usado | Necesidad informática real |
-|---|---|---|
-| Dirección / movilidad | Portátiles Windows, acceso a la web corporativa | Equipos auditados y bastionados, cifrado de disco, acceso seguro con certificado TLS válido |
-| Administración | ERP, contabilidad, correo, carpetas compartidas | Auditoría periódica de configuración de los equipos Windows, detección de parches pendientes y copia de seguridad diaria |
-| Almacén / operaciones | Terminales, impresoras de etiquetas, servidores Linux de aplicación | Red aislada por VLAN, servidores Linux sin servicios innecesarios ni puertos abiertos sin uso |
-| Comerciales | Portátiles, aplicación web de pedidos | Servicio web siempre disponible (alta disponibilidad) y protegido frente a fuerza bruta |
-| Sede de Huesca | Acceso a web y ERP central | Conectividad estable con la sede principal y equipos incluidos en el ciclo de auditoría |
-| Sistemas (interno) | Servidores Linux y Windows | Informes centralizados por equipo, sin tener que entrar uno a uno |
+- comunicación rápida desde navegador o aplicación de escritorio;
+- comunidades temáticas y canales organizados;
+- identidad visual personal mediante perfiles, insignias y roles;
+- moderación comprensible sin convertir a todos los usuarios en administradores;
+- privacidad y control sobre archivos, solicitudes y bloqueos;
+- disponibilidad y actualización sencilla;
+- monetización opcional mediante suscripciones, Bits y ventajas;
+- posibilidad de crecer a nuevas funciones sin cambiar el núcleo desde cero.
 
-### 2.2. Oportunidades de negocio y viabilidad
+La oportunidad técnica consiste en reunir las funciones básicas de una plataforma social, pero conservando la propiedad del servidor y reduciendo la dependencia de terceros para el almacenamiento y la administración.
 
-- **Retorno de inversión por evitación de pérdidas:** se supone, para el cliente ficticio, que una jornada de parada cuesta 6.500 € (facturación no cursada, personal improductivo). Un incidente de ransomware con 3 días de parada supone unos 19.500 €, más la recuperación y una posible sanción de la AEPD. La inversión inicial (16.420 € sin IVA) se amortiza evitando un único incidente de este tipo.
-- **Eliminación de deuda técnica:** la plataforma identifica paquetes sin parchear, servicios obsoletos y configuraciones débiles antes de que sean explotados. Sustituye la revisión manual y ocasional por una medición automática con histórico.
-- **Eficiencia y productividad:** una auditoría manual de un equipo lleva unos 45 minutos; automatizada, el tiempo humano baja a unos 5 minutos por equipo para revisar el informe. Con 40 equipos y revisión trimestral, el ahorro es de unas 100 horas/hombre al año. A ello se suma que el clúster web evita paradas del servicio de pedidos.
+## 2.4. Marco legal y normativa
 
-### 2.3. Marco legal y normativa
+- **RGPD y LOPDGDD:** mensajes, IP, imágenes, correos y perfiles son datos personales. Deben aplicarse minimización, finalidad documentada, derechos ARCO, conservación limitada y medidas de seguridad.
+- **Protección de menores:** se debe fijar y comprobar la edad mínima, aplicando controles de acceso y revisión si cambia la normativa correspondiente.
+- **Ley de Servicios Digitales:** se debe valorar si el tamaño y las funciones del servicio requieren procedimientos de notificación, moderación y resolución de conflictos.
+- **LSSI-CE:** el acceso público requiere identificación del prestador, aviso legal, política de privacidad y cookies donde proceda.
+- **Derecho de propiedad intelectual:** los GIF, imágenes, música y archivos deben contar con autorización o licencia apropiada.
+- **Seguridad de menores:** moderación, bloqueo, denuncia, no difusión pública innecesaria de datos y educación en privacidad.
+- **Cifrado y responsabilidad:** el operador puede leer mensajes porque no existe cifrado de extremo a extremo; esta limitación debe declararse de forma clara.
 
-- **RGPD y LOPDGDD:** los informes pueden contener nombres de usuario, rutas y direcciones IP. Se almacenan cifrados, con acceso restringido y con la finalidad de seguridad documentada. La auditoría no accede al contenido de los ficheros de los usuarios.
-- **Esquema Nacional de Seguridad (ENS):** no obligatorio para una empresa privada, pero se toma como referencia de buenas prácticas (medidas de configuración de seguridad y registro de actividad).
-- **LSSI-CE:** aplicable al servicio web corporativo (información del titular, aviso legal y cookies).
-- **Normativa laboral:** el análisis de los equipos de trabajo se informa a la plantilla y respeta la LO 3/2018 (arts. 87 a 91, derecho a la intimidad en el uso de dispositivos digitales).
-- **Código Penal (art. 197 bis):** el acceso a sistemas sin autorización es delito, por lo que se firma una autorización escrita del cliente que delimita los equipos auditables.
-- **PRL:** aplicación del RD 488/1997 (pantallas de visualización) y de las medidas de seguridad eléctrica y de trabajo en altura durante el montaje de rack y cableado.
-
-### 2.4. Financiación y subvenciones
-
-- **Kit Digital (Red.es, Next Generation EU):** incluye una categoría de ciberseguridad. Requiere comprobar si hay convocatoria abierta para el segmento de la empresa (10 a 49 empleados) y que el servicio se contrate a un agente digitalizador adherido. **[PENDIENTE: verificar convocatoria vigente e importe máximo.]**
-- **Ayudas autonómicas del Gobierno de Aragón** (modernización y digitalización de pymes, a través de Aragón Empresa o IAF). **[PENDIENTE: verificar convocatoria vigente, porcentaje subvencionable y plazo de solicitud.]**
-- **Financiación ICO:** líneas de inversión para pymes, descritas en el punto 4.4 como alternativa.
-
-La viabilidad de la solicitud depende de que el gasto sea elegible (consultoría e implantación sí; el hardware puede estar limitado) y de que se solicite antes de contratar.
+El proyecto no sustituye asesoramiento jurídico. Antes del lanzamiento público deben revisarse el aviso legal, los términos, la política de privacidad, el tratamiento de menores y los servicios opcionales de pago.
 
 <div style="page-break-after: always;"></div>
 
-## 3. Estudio de viabilidad técnica y arquitectura del sistema
+# 3. Estudio de viabilidad técnica y arquitectura del sistema
 
-### 3.1. Recopilación de información
+## 3.1. Recopilación de información
 
-Solo se comparan las opciones reales que se han valorado para cada decisión.
+### Sistema operativo y servidor
 
-**Herramienta de auditoría en Linux**
-
-| Criterio | Lynis | OpenSCAP | Wazuh |
+| Opción | Ventajas | Desventajas | Decisión |
 |---|---|---|---|
-| Licencia | Open Source (versión Community) | Open Source | Open Source |
-| Despliegue | Un único script, sin dependencias ni agente | Requiere paquetes y perfiles SCAP | Agente + servidor + indexador |
-| Salida | `lynis-report.dat` y log verbose fácil de procesar | XML/HTML | Panel web |
-| Consumo de recursos | Muy bajo, ejecución bajo demanda | Medio | Alto (servicio permanente) |
-| Adecuación al proyecto | Alta: auditoría puntual y sencilla de automatizar | Media | Excesiva para el alcance (SIEM) |
+| Ubuntu/Debian | Paquetes, documentación y soporte extendido | Administración Linux necesaria | Seleccionada |
+| Windows Server | Integración con servicios Microsoft | Coste y menor adaptación al despliegue | No seleccionada |
 
-Se selecciona Lynis por su simplicidad y por generar informes que se pueden recolectar por equipo.
+### Contenedor frente a instalación directa
 
-**Herramienta de auditoría en Windows**
+| Criterio | Docker Compose | Instalación sin Docker |
+|---|---|---|
+| Portabilidad | Alta | Media |
+| Actualización | Reproducible y reversible | Se deben copiar archivos y reiniciar el servicio |
+| Complejidad | Media | Baja o media |
+| Persistencia | Volúmenes `hikarune-data` | Directorio `/var/lib/hikarune` |
+| Adecuación | Alta para producción modular | Alta como alternativa existente |
 
-| Criterio | HardeningKitty | CIS-CAT Lite | Microsoft Security Compliance Toolkit |
-|---|---|---|---|
-| Licencia | Open Source (PowerShell) | Gratuita con registro, limitada | Gratuita |
-| Automatización con Ansible | Sencilla (script PowerShell vía WinRM) | Más compleja | Más orientada a GPO |
-| Referencia | CIS, Microsoft, BSI | CIS Benchmarks | Líneas base de Microsoft |
-| Salida | CSV/log | HTML/XML | Informes de GPO |
+### Base de datos
 
-Opción provisional: HardeningKitty por su integración sencilla con Ansible y su salida en CSV. **[PENDIENTE: confirmar tras probarlo en maqueta con Windows 10 y 11.]**
+Se utiliza SQLite por su simplicidad, ausencia de servidor externo y capacidad para el alcance inicial del proyecto. Las migraciones se ejecutan al arrancar y permiten conservar datos entre actualizaciones.
 
-**Orquestación**
+Idea planteada: Almacenamiento de cpias externas en cloudfare (hasta 10GB gratuitos) con eliminación automática de las copias con más de 7 meses de existencia.
 
-| Criterio | Ansible | Puppet / Salt | Scripts propios |
-|---|---|---|---|
-| Agente en los equipos | No (SSH y WinRM) | Sí | No |
-| Curva de aprendizaje | Baja | Media/alta | Baja |
-| Soporte Windows | Sí, mediante WinRM | Sí | Limitado |
-| Mantenibilidad | Alta (playbooks idempotentes) | Alta | Baja |
+**Riesgo:** SQLite no es adecuado por sí solo para escribir simultáneamente desde miles de usuarios. Antes de superar el alcance inicial se debe medir carga y decidir entre optimización, caché, replicas o migración a otro motor.
 
-**Plataforma de virtualización**
+## 3.2. Arquitectura funcional
 
-| Criterio | Proxmox VE | VMware ESXi | Hyper-V |
-|---|---|---|---|
-| Coste | Gratuito; suscripción opcional de soporte | De pago, con cambios de licenciamiento tras la compra de VMware por Broadcom | Incluido con Windows Server (licencia) |
-| Alta disponibilidad | Clúster con HA integrado | Requiere vCenter y licencias | Failover Clustering |
-| Contenedores | LXC integrado | No | No |
-| Requisitos de hardware | Moderados | Lista de compatibilidad estricta | Moderados |
+- **Servidor:** API Python, autenticación, sesiones, permisos y tareas periódicas.
+- **Cliente web:** HTML, CSS y JavaScript modular servido desde `web/`.
+- **App de escritorio:** Electron con actualizaciones mediante repositorio público de releases.
+- **Landing:** sitio público `hikarune.online` con enlaces de descarga e invitación.
+- **Panel Staff:** interfaz separada en `staffweb/`, protegida por Cloudflare Access y JWT.
+- **Proxy:** terminación TLS, redirección, cabeceras y límites de subida.
+- **Persistencia:** base de datos, avatares, archivos, GIF, configuraciones y copias.
 
-**Balanceo y alta disponibilidad del servicio web**
+## 3.3. Topología de dominios y puertos
 
-| Criterio | HAProxy + keepalived | Nginx + keepalived | Balanceador cloud |
-|---|---|---|---|
-| Coste | Gratuito | Gratuito | Cuota mensual |
-| Conmutación | IP virtual (VRRP) en segundos | Igual | Gestionada por el proveedor |
-| Control | Total | Total | Limitado |
+| Elemento | Dominio o puerto | Uso |
+|---|---|---|
+| Aplicación | `hikarune.online` / `chat.hikarune.online` | Cliente web y API |
+| Staff | `mod.hikarune.online` | Administración separada |
+| Desarrolladores | `dev.hikarune.online` opcional | Panel de bots |
+| Público interno | Puerto 8750 solo en loopback o red Docker | Aplicación Python |
+| HTTPS | 443/TCP | Acceso público cifrado |
+| HTTP | 80/TCP | Certificado y redirección a HTTPS |
 
-### 3.2. Viabilidad técnica
+`chat.hikarune.online` puede redirigir a `hikarune.online` conservando una sesión válida mediante un código temporal.
 
-**Hardware y electrónica de red**
+## 3.4. Seguridad técnica
 
-- **Decisión:** 2 servidores Dell PowerEdge de 1 socket (tipo R250/R350) para el clúster Proxmox, 1 NAS de 2 bahías para copias, 1 switch gestionable L2/L3 con VLAN, 1 firewall perimetral con UTM y 1 SAI.
-- **Justificación:** 32 GB de RAM ECC por nodo, doble tarjeta de red, 2 discos en RAID 1 (sistema) y 2 SSD empresariales en RAID 1 (máquinas virtuales). El RAID 1 se elige por no ser necesario el rendimiento de RAID 10 en esta carga.
+- contraseñas con scrypt;
+- sesión aleatoria guardada solo como hash;
+- cookies `HttpOnly`, `Secure` y `SameSite`;
+- comprobación CSRF por origen;
+- cabeceras CSP, `nosniff` y protección contra incrustación;
+- límites de intentos de inicio de sesión;
+- registro, recuperación y confirmación de correo opcionales;
+- TOTP y códigos de recuperación;
+- validación de archivos por contenido y nombre;
+- sandbox para mostrar archivos;
+- escaneado opcional con ClamAV o servicio externo;
+- autorización de roles por servidor, comunidad y canal;
+- registro de auditoría y panel Staff separado;
+- límites de subida ajustados al plan o ventaja PRO.
 
-**Software propietario vs. Open Source**
-
-- **Decisión:** toda la plataforma es Open Source (Proxmox VE, Debian, Ansible, Lynis, HAProxy, keepalived, fail2ban, certbot) y las únicas partes de pago son la suscripción del firewall y la del soporte de Proxmox.
-- **Justificación:** no se compran licencias de sistema operativo porque los clientes Windows ya están licenciados y los servidores son Linux. La inversión de licencias se dedica a soporte y firmas de seguridad, que son las partes críticas.
-
-**Dimensionamiento y escalabilidad**
-
-La carga inicial son 40 equipos auditados, 2 máquinas virtuales web, 1 de gestión y 1 de repositorio. Con 32 GB de RAM por nodo, el consumo inicial queda por debajo del 50 %, lo que permite un crecimiento del 30 % de equipos auditados y nuevas máquinas virtuales durante 3 a 5 años sin cambiar el hardware.
-
-**Integración y conectividad**
-
-- Enlaces de 1 Gbps entre servidores y switch (suficientes para el tráfico de auditoría, que son ficheros de texto de pocos MB).
-- Fibra simétrica dedicada con respaldo 4G/5G para la sede de Huesca y para la salida a Internet del servicio web.
-- Acceso de gestión solo desde la VLAN de gestión, mediante SSH con clave y WinRM sobre HTTPS.
-
-### 3.3. Especificación de la arquitectura
-
-**Topología de red**
-
-```mermaid
-flowchart TB
-    INET((Internet: fibra + respaldo 4G/5G)) --> FW[Firewall perimetral UTM]
-    HUESCA[Sede Huesca] -. VPN Site-to-Site .-> FW
-    FW --> SW[Switch L2/L3 gestionable]
-    SW --> V10[VLAN 10 Gestión: Ansible y repositorio de informes]
-    SW --> V20[VLAN 20 Servicios: web01, web02, IP virtual]
-    SW --> V30[VLAN 30 Usuarios: equipos Windows y Linux auditados]
-    SW --> V40[VLAN 40 Backup: NAS]
-    V10 -- SSH y WinRM HTTPS --> V20
-    V10 -- SSH y WinRM HTTPS --> V30
-```
-
-**Arquitectura de servidores**
-
-Virtualización con clúster Proxmox de 2 nodos y dispositivo de quórum externo (qdevice). Máquinas virtuales:
-
-- `ansible-ctrl`: nodo de control, ejecuta los playbooks y recibe los `equipoIP.tar.gz`.
-- `reports`: almacén de informes con acceso restringido y retención configurable.
-- `web01` y `web02`: aplicación web con HAProxy y keepalived (IP virtual compartida), `fail2ban` y `certbot`.
-
-**Direccionamiento IP y segmentación**
-
-| VLAN | Nombre | Red | Uso |
-|---|---|---|---|
-| 10 | Gestión | 10.10.10.0/24 | Ansible, repositorio de informes, administración de Proxmox |
-| 20 | Servicios | 10.10.20.0/24 | web01 (.11), web02 (.12), IP virtual (.10) |
-| 30 | Usuarios | 10.10.30.0/24 | Equipos Windows y Linux de usuario |
-| 40 | Backup | 10.10.40.0/24 | NAS de copias |
-
-**Flujo de auditoría**
-
-- Ansible se conecta a cada equipo (SSH en Linux, WinRM en Windows) con una cuenta de servicio de privilegios mínimos.
-- En Linux ejecuta Lynis con `--verbose`, más tareas propias de escalada de privilegios (SUID/SGID, `sudoers`, ficheros world-writable), puertos abiertos frente a servicios en uso, permisos de directorios críticos y comparación de `sshd_config` con la configuración recomendada.
-- En Windows ejecuta la herramienta de hardening y recoge la salida.
-- Cada equipo genera `equipoIP.tar.gz` y se envía al servidor principal.
-
-Contenido del paquete por equipo:
-
-- `full_log.log`: log completo de la herramienta de auditoría en modo verbose.
-- `resumen.json`: índice de hardening, advertencias y sugerencias, puertos abiertos y permisos críticos.
-- `ssh_recomendado.conf`: configuración SSH propuesta (solo Linux).
-- `autorun.sh` (Linux) o `autorun.ps1` (Windows): acciones de actualización de paquetes vulnerables y correcciones propuestas. **No se ejecutan automáticamente**: requieren revisión y aprobación del administrador.
-- `SHA256SUMS`: huellas del contenido para garantizar la integridad.
-
-**Políticas de almacenamiento y copias de seguridad**
-
-- Regla 3-2-1 para el repositorio de informes y las máquinas virtuales: 3 copias, en 2 soportes distintos, 1 externalizada en la nube cifrada.
-- Copia diaria de las máquinas virtuales al NAS (ventana de 01:00 a 05:00).
-- Retención de informes de 12 meses para poder comparar la evolución del índice de hardening.
+**Riesgos conocidos:** Cloudflare puede limitar subidas; un solo proceso mantiene datos en memoria; el servidor puede leer mensajes; no existe cifrado de extremo a extremo; no hay voz o vídeo; y las reglas antiabuso dependen de que el proxy proporcione información fiable.
 
 <div style="page-break-after: always;"></div>
 
-## 4. Estimación de recursos y presupuesto económico inicial
+# 4. Estimación de recursos y presupuesto económico inicial
 
-> **Aviso de verificación:** los precios de este borrador son estimaciones de orden de magnitud. Antes de entregar, deben sustituirse por el precio real sin IVA de un distribuidor IT (Senetic, Dell, HPE, Bechtle) con su enlace de referencia, tal y como exige la guía.
+> Las cifras siguientes son estimaciones orientativas. Antes de entregar el proyecto deben sustituirse por presupuestos reales sin IVA de proveedores consultados y por cuotas vigentes.
 
-### 4.1. Recurso material y licenciamiento
+## 4.1. Recursos materiales
 
-**Hardware y electrónica de red** (precios sin IVA, a verificar)
+| Recurso | Cantidad | Necesidad | Coste estimado |
+|---|---:|---|---:|
+| Servidor VPS o de montaje propio | 1 | Docker, Python, nginx y almacenamiento persistente | A presupuestar |
+| Dominio principal y dominio Staff | 2–3 | DNS y certificados | Anual, a presupuestar |
+| Copias de seguridad externas | 1 servicio | Base de datos y archivos fuera del servidor | Mensual, a presupuestar |
+| Certificado TLS | 1 | Let's Encrypt o proveedor incluido | 0 € |
+| Equipo de administración | 1 | Configuración y mantenimiento | Incluido en horas técnicas |
+| Disco adicional o almacenamiento remoto | Según uso | Datos, archivos y copias | A presupuestar |
 
-| Elemento | Uds. | Precio unitario | Subtotal |
-|---|---|---|---|
-| Servidor Dell PowerEdge 1 socket, 32 GB ECC, doble NIC, discos Enterprise | 2 | 2.300 € | 4.600 € |
-| Switch gestionable L2/L3 con VLAN | 1 | 480 € | 480 € |
-| Firewall perimetral con UTM | 1 | 650 € | 650 € |
-| NAS 2 bahías | 1 | 750 € | 750 € |
-| Discos Enterprise para el NAS | 2 | 260 € | 520 € |
-| SAI | 1 | 520 € | 520 € |
-| Armario rack 9U | 1 | 300 € | 300 € |
-| Cableado estructurado y latiguillos | 1 | 280 € | 280 € |
-| **Total hardware** | | | **8.100 €** |
+## 4.2. Recursos software
 
-**Licenciamiento de software**
+| Componente | Licencia o coste |
+|---|---:|
+| Ubuntu/Debian, Python, nginx, Docker, SQLite | Open Source o gratuito |
+| Let's Encrypt/certbot | 0 € |
+| GitHub Actions y releases públicos | 0 € o según plan |
+| Electron y Node.js | Open Source o gratuito |
+| LibreTranslate opcional | Open Source; coste de alojamiento propio |
+| Giphy opcional | Requiere clave gratuita o de pago según plan |
+| Stripe o PayPal opcional | Comisión por operación y configuración |
+| Cloudflare opcional | Según plan |
 
-| Elemento | Tipo | Coste |
-|---|---|---|
-| Proxmox VE, Debian, Ansible, Lynis, HAProxy, keepalived, fail2ban, certbot | Open Source | 0 € |
-| Herramienta de auditoría en Windows | Open Source | 0 € |
-| Suscripción de soporte Proxmox (2 sockets) | Anual | 230 €/año |
-| Licencia UTM del firewall (firmas IPS, antivirus, filtrado web) | Anual | 250 €/año |
-| **Licencias perpetuas** | | **0 €** |
+## 4.3. Recursos humanos
 
-**Servicios cloud e infraestructura externa**
+| Fase | Tarea | Horas orientativas |
+|---|---|---:|
+| Análisis y requisitos | Definir alcance, usuarios y riesgos | 15 |
+| Diseño técnico | Arquitectura, dominios y seguridad | 20 |
+| Servidor | API, base de datos y migraciones | 50 |
+| Cliente web | Interfaces, chat y responsive | 50 |
+| Staff y moderación | Panel, permisos y auditoría | 25 |
+| Despliegue | Docker, nginx, DNS y certificado | 15 |
+| Copias y actualizaciones | Scripts y recuperación | 12 |
+| Pruebas | Funcionales, seguridad y carga | 20 |
+| Documentación | Manual técnico y guía de usuario | 15 |
+| **Total orientativo** | | **222 h** |
 
-| Elemento | Coste |
-|---|---|
-| Copia externalizada cifrada (almacenamiento cloud) | 360 €/año |
-| Dominio | 15 €/año |
-| Certificados TLS | 0 € (Let's Encrypt mediante `certbot`) |
+El coste de mano de obra se calcula según el convenio, perfil profesional y horas dedicadas. Debe quedar identificado como trabajo propio o como coste técnico razonado.
 
-### 4.2. Recursos humanos
+## 4.4. Costes recurrentes
 
-| Tarea / fase | Perfil técnico | Horas | Coste/hora | Subtotal |
-|---|---|---|---|---|
-| Análisis y toma de requisitos | Consultor senior | 12 h | 75 € | 900 € |
-| Diseño y configuración en maqueta/taller | Adm. de sistemas | 40 h | 50 € | 2.000 € |
-| Montaje físico en rack y cableado | Técnico nivel 1 | 12 h | 35 € | 420 € |
-| Desarrollo y prueba de playbooks, scripts y paquetes de auditoría | Adm. de sistemas | 45 h | 50 € | 2.250 € |
-| Despliegue de servicios (clúster web, fail2ban, certbot) y migración | Adm. de sistemas | 25 h | 50 € | 1.250 € |
-| Pruebas de estrés y ajustes (QA) | Adm. de sistemas | 15 h | 50 € | 750 € |
-| Formación al cliente y documentación | Consultor senior | 10 h | 75 € | 750 € |
-| **Total mano de obra** | | **159 h** | | **8.320 €** |
+Los costes recurrentes pueden incluir:
 
-### 4.3. Presupuesto económico de ejecución
+- VPS o servidor;
+- dominio;
+- almacenamiento externo;
+- correo electrónico;
+- traducción opcional;
+- monitorización;
+- certificado, si no es Let's Encrypt;
+- pasarela de pagos, comisiones y eventos legales;
+- soporte y mantenimiento.
 
-**A. Inversión inicial (CapEx)**
+## 4.5. Financiación
 
-- Hardware y electrónica de red (4.1): 8.100,00 €
-- Licencias perpetuas (4.1): 0,00 €
-- Mano de obra e implantación (4.2): 8.320,00 €
-- **Subtotal CapEx (base imponible): 16.420,00 €**
-
-**B. Gasto anual recurrente (OpEx, primer año)**
-
-- Suscripción de soporte Proxmox: 230,00 €/año
-- Licencia UTM del firewall: 250,00 €/año
-- Copia externalizada cifrada: 360,00 €/año
-- Dominio: 15,00 €/año
-- **Subtotal OpEx anual (base imponible): 855,00 €**
-
-**C. Totales e impuestos (IVA 21 %)**
-
-| Concepto | Base imponible | IVA (21 %) | Total |
-|---|---|---|---|
-| CapEx | 16.420,00 € | 3.448,20 € | **19.868,20 €** |
-| OpEx anual | 855,00 € | 179,55 € | **1.034,55 €** |
-
-### 4.4. Necesidades de financiación
-
-Para no comprometer la tesorería de la empresa, se propone financiar el hardware (8.100 € sin IVA) mediante un contrato de renting tecnológico a 36 meses, con una cuota estimada de unos 270 €/mes más IVA **[PENDIENTE: sustituir por oferta real de la financiera]**. El gasto pasa a ser íntegramente deducible y el hardware se renueva al terminar el contrato. La fase de consultoría e implantación (8.320 €) se pretende cubrir con fondos propios y una subvención de digitalización **[PENDIENTE: importe y convocatoria a confirmar según el punto 2.4]**. Como alternativa, se valora un préstamo ICO de inversión a 5 años si no se obtiene la ayuda.
+Las opciones pueden ser financiación propia, un VPS de coste reducido en producción inicial, Kit Digital si es aplicable a la entidad operadora y subvenciones públicas vigentes. Antes de contratar debe verificarse la convocatoria, el CNAE, el agente digitalizador y si el hardware o la consultoría son elegibles.
 
 <div style="page-break-after: always;"></div>
 
-## 5. Guion de trabajo y calidad del diseño
+# 5. Guion de trabajo y calidad del diseño
 
-### 5.1. Guion metodológico
+## 5.1. Metodología
 
-El proyecto se ejecutará en un plazo estimado de 6 semanas, dividido en 5 fases principales. A continuación se presenta el cronograma preliminar mediante una tabla de hitos macro:
+Se propone una metodología iterativa: instalar el mínimo funcional, probarlo, corregir fallos, añadir funciones y volver a probar antes de publicar.
 
-| Fase | Contenido | Duración estimada | Hito de salida |
-|---|---|---|---|
-| Fase 1: Aprovisionamiento y compras | Firma del presupuesto, pedido y recepción de servidores y electrónica | Semanas 1 y 2 | Material en las instalaciones |
-| Fase 2: Configuración en taller / maqueta | Proxmox, máquinas virtuales, Ansible, Lynis y herramienta de Windows, desarrollo de playbooks | Semanas 3 y 4 | Plataforma de auditoría funcionando en maqueta |
-| Fase 3: Despliegue físico y migración | Instalación en rack del cliente, parcheo, clúster web, `fail2ban`, `certbot` | Semana 5 | Servicios en producción |
-| Fase 4: Pruebas y cierre | Primera auditoría completa, pruebas de conmutación, medición de indicadores, formación | Semana 6 | Informe de indicadores firmado |
-
-### 5.2. Indicadores de calidad
-
-Para garantizar el éxito de la implantación en las fases finales, se establecen los siguientes indicadores o parámetros técnicos que se medirán antes del pase a producción para certificar que el diseño propuesto es robusto, escalable y seguro:
-
-**Criterios de robustez**
-
-| Indicador | Valor objetivo | Cómo se mide |
+| Fase | Trabajo | Resultado |
 |---|---|---|
-| Disponibilidad del servicio web (uptime) | 99,9 % (máximo 8,8 h de caída al año) | Monitorización del servicio durante la fase de pruebas |
-| Tiempo de conmutación de la IP virtual ante fallo de un nodo | ≤ 5 s | Apagado forzado de un nodo con ping continuo |
-| RTO (restauración de una máquina virtual desde copia) | ≤ 2 h | Simulacro de restauración |
-| Ciclo de auditoría de 40 equipos | ≤ 30 min | Tiempo de ejecución del playbook |
-| Equipos auditados con éxito | 100 % del inventario | Número de `equipoIP.tar.gz` recibidos frente al inventario |
+| 1. Requisitos | Usuarios, funciones, edad, datos y legislación | Alcance aprobado |
+| 2. Diseño | Arquitectura, dominios, base de datos y permisos | Plano técnico |
+| 3. Despliegue base | Docker, nginx, HTTPS y persistencia | Sistema accesible |
+| 4. Backend | API, cuentas, mensajes y migraciones | Funciones principales |
+| 5. Cliente web | Chat, perfiles, comunidades y móvil | Interfaz operativa |
+| 6. Administración | Staff, auditoría, sanciones y seguridad | Administración separada |
+| 7. Pruebas | Funcionales, regresión, carga y recuperación | Errores corregidos |
+| 8. Producción | Copia, actualización y seguimiento | Servicio publicado |
 
-**Criterios de escalabilidad**
+## 5.2. Indicadores de calidad
 
-| Indicador | Valor objetivo | Cómo se mide |
+| Área | Indicador objetivo | Comprobación |
 |---|---|---|
-| Uso de RAM de los servidores | ≤ 50 % en picos | Métricas de Proxmox |
-| Uso de CPU de los servidores | ≤ 40 % en picos | Métricas de Proxmox |
-| Bocas libres en el switch | ≥ 30 % | Inventario del rack |
-| Bahías libres en el NAS | ≥ 1 | Inventario del rack |
+| Disponibilidad | Al menos 99 % en fase piloto; meta final 99,9 % | Monitorización y registros |
+| HTTPS | 100 % de respuestas públicas por 443 | Prueba de DNS y certificado |
+| Actualización | 100 % conserva base de datos y archivos | Restaurar una copia en una maqueta |
+| Acceso no autorizado | Ningún puerto distinto de 80/443 expuesto directamente | Escaneo externo |
+| Archivos | 100 % rechazados según reglas configuradas | Pruebas con ejecutable y archivo cambiado de extensión |
+| Permisos | Una prueba por operación crítica | Pruebas de dueño, administrador, moderador y usuario |
+| Auditoría | Cada acción Staff aparece una vez | Comparar acción y registro |
+| Migración | Una actualización de prueba no pierde datos | Copiar datos, migrar y restaurar |
+| Rendimiento | Respuesta adecuada con al menos el volumen acordado | Prueba local y medición P95 |
+| Seguridad móvil | Sin desbordamientos horizontales a 390 px | Prueba visual en Inicio, chat y ajustes |
+| Edad mínima | Usuarios menores de 16 bloqueados | Prueba de registro y revisión de formularios y políticas |
 
-**Criterios de seguridad**
+## 5.3. Pruebas propuestas
 
-| Indicador | Valor objetivo | Cómo se mide |
-|---|---|---|
-| Índice de hardening de Lynis en servidores Linux | ≥ 75 y mejora mínima de 15 puntos sobre la medición inicial | Informes de Lynis antes y después |
-| Regla de backup 3-2-1 | 3 copias, 2 soportes, 1 externa | Registros (logs) de copia |
-| Puertos expuestos a Internet | Solo 80 y 443; ningún puerto RDP ni SSH | Escaneo de puertos externo |
-| Calificación TLS del servicio web | A o superior | Prueba con SSL Labs |
-| Baneo de fuerza bruta | Bloqueo tras 5 intentos fallidos | Prueba controlada con `fail2ban` |
-| Integridad de los paquetes de auditoría | 100 % con huella verificada | Comprobación de `SHA256SUMS` |
+- registro y inicio de sesión;
+- cambio de contraseña y doble factor;
+- creación de comunidad y canal;
+- permisos de propietario, administrador y usuario;
+- subir y eliminar archivos;
+- subir GIF, avatar o imagen;
+- enviar mensajes privados y solicitudes;
+- bloquear y desbloquear usuarios;
+- ejecutar moderación y revisar auditoría;
+- probar mensajes lentos, encuestas y programaciones;
+- actualizar el contenedor y restaurar una copia;
+- comprobar que el puerto 8750 no queda expuesto;
+- comprobar HTTPS, certificados y cabeceras;
+- comprobar el responsive a 390 px;
+- probar que no se heredan preferencias entre cuentas;
+- revisar que el cambio de edad mínima se aplica antes del registro.
+
+## 5.4. Entrega
+
+La entrega debe incluir:
+
+- código fuente actualizado;
+- este documento;
+- guía de instalación de Docker y sin Docker;
+- guía de dominio, HTTPS y Staff;
+- guía de copias y actualizaciones;
+- inventario de variables de entorno;
+- resultados de pruebas;
+- presupuesto real;
+- lista de riesgos conocidos;
+- política de privacidad, aviso legal y normas de menores antes del lanzamiento.
+
+<div style="page-break-after: always;"></div>
+
+# 6. Fuentes y documentación consultada
+
+- Documentación interna: `CONTEXTO.md`.
+- RGPD y política europea de protección de datos.
+- LOPDGDD y normas españolas aplicables.
+- Reglamento de Servicios Digitales y LSSI-CE.
+- Documentación de Docker, Docker Compose, nginx y Ubuntu/Debian.
+- Documentación de SQLite.
+- Documentación de Let's Encrypt y certbot.
+- Documentación de Cloudflare Access, si se utiliza Staff.
+- Documentación de Electron y electron-updater.
+- Documentación de Stripe o PayPal, solo para la configuración final de pagos.
+
+La normativa y los precios deben verificarse al entregar el proyecto, porque pueden haber cambiado respecto a la fecha de redacción.
+
+## Oportunidades comerciales locales
+
+Además de las funciones básicas de una red social, Hikarune ofrece oportunidades comerciales para empresas locales:
+
+- contacto directo entre empresas locales y usuarios sin intermediarios innecesarios;
+- publicación y organización de catálogos, ofertas y novedades dentro de comunidades;
+- acceso abreviado a la empresa desde enlaces, invitaciones y perfiles públicos;
+- herramientas de diseño y administración para diferenciar cada comunidad y reforzar su identidad.
