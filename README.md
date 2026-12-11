@@ -1,12 +1,12 @@
-# TFG ISA: despliegue, seguridad y funcionamiento de Hikarune
+# TFG ISA: despliegue, seguridad y funcionamiento de Red Social (Hikarune)
 
 **Ciclo:** Administración de Sistemas Informáticos en Red (ASIR/ISA)  
 **Módulo:** Proyecto de Administración de Sistemas Informáticos en Red  
 **Autores:** Andrés Ruslan Abadías Otal (`@nisamov`) y Vladyslav Ostroushko (`@vuladisulavu-dot`)  
 **Centro:** IES Sierra de Guara  
-**Fecha:** diciembre de 2026
+**Fecha:** Diciembre de 2026
 
-> **Público objetivo:** jóvenes de 16 a 35 años y empresas locales que buscan acercarse directamente a sus usuarios, mostrar catálogos y destacar su identidad. La edad mínima del servicio será 16 años.
+> **Público objetivo:** jóvenes de 16 a 35 años y empresas locales que buscan acercarse directamente a sus usuarios, mostrar catálogos y destacar su identidad. La edad mínima del servicio es 16 años.
 
 <div style="page-break-after: always;"></div>
 
@@ -219,37 +219,39 @@ Idea planteada: Almacenamiento de cpias externas en cloudfare (hasta 10GB gratui
 - registro de auditoría y panel Staff separado;
 - límites de subida ajustados al plan o ventaja PRO.
 
-**Riesgos conocidos:** Cloudflare puede limitar subidas; un solo proceso mantiene datos en memoria; el servidor puede leer mensajes; no existe cifrado de extremo a extremo; no hay voz o vídeo; y las reglas antiabuso dependen de que el proxy proporcione información fiable.
+**Riesgos conocidos:** 
+- Cloudflare puede limitar subidas (el máximo que podrá llegar a subir un usuario es hasta 1GB)
+- Un solo proceso mantiene datos en memoria (limitación fisica)
+- El servidor puede leer mensajes (es intencionado para poder aplicar sistemas de filtrado y moderación automática a escala general)
+- No existe cifrado de extremo a extremo
 
 <div style="page-break-after: always;"></div>
 
 # 4. Estimación de recursos y presupuesto económico inicial
 
-> Las cifras siguientes son estimaciones orientativas. Antes de entregar el proyecto deben sustituirse por presupuestos reales sin IVA de proveedores consultados y por cuotas vigentes.
-
 ## 4.1. Recursos materiales
 
 | Recurso | Cantidad | Necesidad | Coste estimado |
 |---|---:|---|---:|
-| Servidor VPS o de montaje propio | 1 | Docker, Python, nginx y almacenamiento persistente | A presupuestar |
-| Dominio principal y dominio Staff | 2–3 | DNS y certificados | Anual, a presupuestar |
-| Copias de seguridad externas | 1 servicio | Base de datos y archivos fuera del servidor | Mensual, a presupuestar |
+| Servidor VPS o de montaje propio | 1 | Docker, Python, nginx y almacenamiento persistente | 0€/mes |
+| Dominio principal y dominio Staff | 2–3 | DNS y certificados | 13-25€/año |
+| Copias de seguridad externas | 1 servicio | Base de datos y archivos fuera del servidor | 0€/mes |
 | Certificado TLS | 1 | Let's Encrypt o proveedor incluido | 0 € |
-| Equipo de administración | 1 | Configuración y mantenimiento | Incluido en horas técnicas |
-| Disco adicional o almacenamiento remoto | Según uso | Datos, archivos y copias | A presupuestar |
+| Equipo de administración | 1 | Configuración y mantenimiento | Desconocido (no requiere trabajadores por el momento) |
+| Disco adicional o almacenamiento remoto | Según uso | Datos, archivos y copias | 4,65€/mes x cada 100GB |
 
 ## 4.2. Recursos software
 
 | Componente | Licencia o coste |
 |---|---:|
-| Ubuntu/Debian, Python, nginx, Docker, SQLite | Open Source o gratuito |
-| Let's Encrypt/certbot | 0 € |
-| GitHub Actions y releases públicos | 0 € o según plan |
-| Electron y Node.js | Open Source o gratuito |
-| LibreTranslate opcional | Open Source; coste de alojamiento propio |
-| Giphy opcional | Requiere clave gratuita o de pago según plan |
-| Stripe o PayPal opcional | Comisión por operación y configuración |
-| Cloudflare opcional | Según plan |
+| Ubuntu/Debian, Python, nginx, Docker, SQLite | 0€ |
+| Let's Encrypt/certbot | 0€ |
+| GitHub Actions y releases públicos | 0€ |
+| Electron y Node.js | 0€ |
+| LibreTranslate opcional | 0€ |
+| Giphy opcional | Plan Gratuito 0€ |
+| Stripe | 1% de cada transacción |
+| Cloudflare | 0€ |
 
 ## 4.3. Recursos humanos
 
@@ -265,8 +267,6 @@ Idea planteada: Almacenamiento de cpias externas en cloudfare (hasta 10GB gratui
 | Pruebas | Funcionales, seguridad y carga | 20 |
 | Documentación | Manual técnico y guía de usuario | 15 |
 | **Total orientativo** | | **222 h** |
-
-El coste de mano de obra se calcula según el convenio, perfil profesional y horas dedicadas. Debe quedar identificado como trabajo propio o como coste técnico razonado.
 
 ## 4.4. Costes recurrentes
 
@@ -284,7 +284,7 @@ Los costes recurrentes pueden incluir:
 
 ## 4.5. Financiación
 
-Las opciones pueden ser financiación propia, un VPS de coste reducido en producción inicial, Kit Digital si es aplicable a la entidad operadora y subvenciones públicas vigentes. Antes de contratar debe verificarse la convocatoria, el CNAE, el agente digitalizador y si el hardware o la consultoría son elegibles.
+Financiación propia junto a suscripciones activas de usuarios (suscripciones mensuales).
 
 <div style="page-break-after: always;"></div>
 
@@ -340,37 +340,20 @@ Se propone una metodología iterativa: instalar el mínimo funcional, probarlo, 
 - probar que no se heredan preferencias entre cuentas;
 - revisar que el cambio de edad mínima se aplica antes del registro.
 
-## 5.4. Entrega
-
-La entrega debe incluir:
-
-- código fuente actualizado;
-- este documento;
-- guía de instalación de Docker y sin Docker;
-- guía de dominio, HTTPS y Staff;
-- guía de copias y actualizaciones;
-- inventario de variables de entorno;
-- resultados de pruebas;
-- presupuesto real;
-- lista de riesgos conocidos;
-- política de privacidad, aviso legal y normas de menores antes del lanzamiento.
-
 <div style="page-break-after: always;"></div>
 
 # 6. Fuentes y documentación consultada
 
-- Documentación interna: `CONTEXTO.md`.
+- Documentación interna.
 - RGPD y política europea de protección de datos.
 - LOPDGDD y normas españolas aplicables.
 - Reglamento de Servicios Digitales y LSSI-CE.
 - Documentación de Docker, Docker Compose, nginx y Ubuntu/Debian.
 - Documentación de SQLite.
 - Documentación de Let's Encrypt y certbot.
-- Documentación de Cloudflare Access, si se utiliza Staff.
+- Documentación de Cloudflare Access.
 - Documentación de Electron y electron-updater.
-- Documentación de Stripe o PayPal, solo para la configuración final de pagos.
-
-La normativa y los precios deben verificarse al entregar el proyecto, porque pueden haber cambiado respecto a la fecha de redacción.
+- Documentación de Stripe, solo para la configuración final de pagos.
 
 ## Oportunidades comerciales locales
 
