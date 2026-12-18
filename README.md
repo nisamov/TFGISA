@@ -270,12 +270,12 @@ Las cifras siguientes son una estimación académica. Los precios cambian según
 
 | Recurso | Necesidad | Estimación orientativa |
 |---|---|---|
-| Servidor VPS o equipo propio | Servir la aplicación, base de datos y archivos | Desde coste bajo mensual; depende de CPU, RAM y disco |
-| Dominio y DNS | Publicar el servicio y, si conviene, separar paneles | Coste anual variable según extensión |
-| Almacenamiento de copias | Mantener una copia fuera del servidor | Puede tener cuota gratuita limitada y coste por uso |
+| Servidor VPS o equipo propio | Servir la aplicación, base de datos y archivos | Plan gratuito 2 CPU (requiere pagar si se escala) |
+| Dominio y DNS | Publicar el servicio y, si conviene, separar paneles | 14€-25€ / año |
+| Almacenamiento de copias | Mantener una copia fuera del servidor | Gratuito 10 GB (limpieza automática, no requiere mas espacio) |
 | Certificado HTTPS | Proteger el tráfico | Puede obtenerse sin coste mediante una autoridad gratuita |
 | Equipo de desarrollo y administración | Programación, pruebas y mantenimiento | Recurso propio; no se ha valorado como salario |
-| Conectividad y almacenamiento adicional | Transferencias y crecimiento de archivos | Variable según uso y proveedor |
+| Conectividad y almacenamiento adicional | Transferencias y crecimiento de archivos | Gratuito, no requiere atención por el momento |
 
 ## 4.2. Recursos software
 
