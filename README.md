@@ -1,12 +1,16 @@
-# TFG ISA: despliegue, seguridad y funcionamiento de Red Social (Hikarune)
+<!--Esta documentación NO ES completamente fiel al proposito de Hikarune, esto está orientado a un proyecto TFG por lo que con el fin de cuadrar los puntos solicitados, parte del contenido se ha visto alterado
+La documentación oficial de Hikarune está visible en la página web, apartado de documentación o datos públicos.
+-->
+# TFG ISA: diseño, desarrollo y despliegue de Hikarune
 
 **Ciclo:** Administración de Sistemas Informáticos en Red (ASIR/ISA)  
 **Módulo:** Proyecto de Administración de Sistemas Informáticos en Red  
 **Autores:** Andrés Ruslan Abadías Otal (`@nisamov`) y Vladyslav Ostroushko (`@vuladisulavu-dot`)  
 **Centro:** IES Sierra de Guara  
-**Fecha:** Diciembre de 2026
+**Fecha:** Diciembre de 2026  
+**Público objetivo del proyecto:** jóvenes de 16 a 35 años, grupos y comunidades, creadores y empresas locales.
 
-> **Público objetivo:** jóvenes de 16 a 35 años y empresas locales que buscan acercarse directamente a sus usuarios, mostrar catálogos y destacar su identidad. La edad mínima del servicio es 16 años.
+> **Alcance de esta memoria.** Este documento explica el proyecto tal como está organizado en el repositorio en diciembre de 2026. La configuración de un servidor concreto puede ser distinta. Las funciones que dependen de proveedores externos —por ejemplo, correo, pagos, traducción o retransmisión multimedia— requieren configuración y no se consideran activas por el mero hecho de existir en el código.
 
 <div style="page-break-after: always;"></div>
 
@@ -25,266 +29,283 @@
 
 ## 1.1. Justificación y contexto
 
-Hikarune es una red social de comunicación que combina mensajes directos, comunidades, canales públicos y privados, foros, perfiles, personalización, moderación automática, roles jerárquicos y herramientas de administración. Está diseñada para jóvenes de 16 a 35 años y contempla canales de voz y llamadas como fase técnica posterior.
+Hikarune es una plataforma social y de comunicación autoalojable. Permite crear comunidades, ordenar conversaciones y ofrecer herramientas para la participación, la personalización y la moderación. El proyecto combina una aplicación web, un servicio de servidor, un panel separado para el personal y un cliente de escritorio.
 
-El problema que aborda el proyecto no es solo la comunicación, sino también el control de la infraestructura: la plataforma debe admitir cuentas reales, mantener los datos disponibles, separar las tareas administrativas del chat, proteger archivos y mensajes, y permitir actualizaciones sin perder la base de datos.
+La idea responde a dos necesidades relacionadas: que grupos y comunidades puedan comunicarse en un espacio propio, y que quienes administran ese espacio tengan herramientas para controlar el acceso, organizar contenidos, atender avisos y conservar sus datos. En el caso de las empresas locales, la plataforma también puede servir como punto de contacto con sus clientes y como escaparate de novedades o catálogos.
 
-El proyecto se propone como una solución propia y desplegable, frente a servicios externos que no permiten decidir por completo dónde se guardan los datos ni cómo se administra la moderación. La aplicación se estructura en cuatro elementos principales:
+El proyecto prioriza que la infraestructura y los datos puedan gestionarse por su operador, en lugar de depender por completo de una plataforma social de terceros. La base actual utiliza tecnologías conocidas y un despliegue que puede ejecutarse en un servidor Linux, principalmente mediante contenedores.
 
-- servidor Python con API, SQLite y funciones en tiempo real;
-- cliente web adaptado a escritorio y móvil;
-- aplicación de escritorio mediante Electron;
-- despliegue con Docker, nginx o servicios del sistema.
+## 1.2. Objetivos
 
-El servicio debe resultar sencillo para usuarios entre 16 y 35 años, pero su administración debe ser profesional. Por ello, la moderación ordinaria dentro del chat se separa del resto de cuentas y se centraliza en un panel de Staff protegido.
+**Objetivo general:** diseñar, implementar y documentar una plataforma de comunidades con comunicación en tiempo real, herramientas de administración y una arquitectura que pueda instalarse y mantenerse en infraestructura propia.
 
-## 1.2. Objetivos del proyecto
-
-**Objetivo general:** diseñar, desplegar, asegurar, actualizar y documentar Hikarune como una red social para jóvenes de 16 a 35 años y empresas locales, con perfiles personalizados, roles jerárquicos, puntos internos, moderación automática, conexión entre plataformas, comunicación por texto y voz, catálogos comerciales, herramientas avanzadas de administración y decoración de comunidades, aplicaciones para móvil, Windows y Linux, y una estructura capaz de funcionar en servidores reales.
-
-**Objetivos específicos medibles:**
-
-| Nº | Objetivo | Indicador de logro |
+| Nº | Objetivo específico | Indicador de comprobación |
 |---|---|---|
-| OE1 | Desplegar Hikarune accesible por HTTPS | Registro DNS activo, certificado válido y respuesta HTTP 200 en el dominio público |
-| OE2 | Diferenciar los dominios de aplicación y administración | `chat.hikarune.online` o `hikarune.online` sirve la web y `mod.hikarune.online` sirve el panel Staff |
-| OE3 | Mantener los datos y los archivos | Copias de la base de datos y de `hikarune-data` antes y después de la actualización |
-| OE4 | Permitir comunidades reales | Al menos dos usuarios pueden crear o entrar en espacios, canales y mensajes con permisos distintos |
-| OE5 | Proteger las cuentas | Contraseñas con scrypt, sesiones con hash, cookies seguras y protección CSRF |
-| OE6 | Integrar moderación profesional | Auditoría, altas y bajas, sanciones, roles y permisos accesibles desde Staff |
-| OE7 | Validar archivos multimedia | Rechazo inmediato de archivos ejecutables o peligrosos y análisis posterior configurable |
-| OE8 | Automatizar la actualización | Actualización Docker con copia previa y restauración si el contenedor no inicia |
-| OE9 | Mantener una aplicación mantenible | Documentación de instalación, variables, copias, migraciones y resolución de incidencias |
-| OE10 | Aplicar la edad mínima de 16 años | Bloquear registro a menores de 16 años y mantener políticas y formularios actualizados |
+| OE1 | Ofrecer acceso mediante una interfaz web adaptable | Navegación y uso desde pantalla grande y móvil |
+| OE2 | Organizar usuarios en comunidades, canales y conversaciones privadas | Crear espacios y comprobar acceso con distintos permisos |
+| OE3 | Mantener una experiencia coherente entre web y escritorio | Usar el mismo servicio desde navegador y aplicación Electron |
+| OE4 | Separar la administración de la experiencia normal del chat | Acceso al panel Staff con permisos diferenciados |
+| OE5 | Persistir los datos entre reinicios y actualizaciones | Verificar la base de datos, archivos y procedimiento de copia |
+| OE6 | Reducir riesgos comunes de cuenta, contenido y archivos | Revisar controles implementados y pruebas asociadas |
+| OE7 | Permitir despliegue y actualización repetibles | Seguir la documentación de instalación y actualización |
+| OE8 | Documentar límites, costes y funciones sujetas a proveedores externos | Contrastar la memoria con el código y los archivos de despliegue |
 
-## 1.3. Alcance y delimitación
+## 1.3. Alcance y funcionalidades
 
-**Incluye:**
+Las funciones disponibles en el código se agrupan en las siguientes áreas. La disponibilidad de algunas depende de permisos, planes configurados o servicios externos.
 
-- registro e inicio de sesión;
-- cuentas, perfiles, avatares, banners y preferencias personales;
-- comunidades, canales, categorías, foros, hilos y mensajes privados;
-- roles, permisos, invitaciones, sanciones y registro de auditoría;
-- mensajes, reacciones, respuestas, encuestas, archivos, imágenes y GIF;
-- amigos, solicitudes, grupos personales, favoritos y mensajes guardados;
-- sistema de Bits, misiones, niveles, insignias, tienda de perfil y suscripción PRO;
-- panel independiente de Staff;
-- soporte, correo opcional, doble factor TOTP y seguridad;
-- despliegue con Docker o instalación sin Docker;
-- actualizador y preparación del cliente de escritorio;
-- copias de seguridad y migraciones automáticas.
-- sistema de roles, jerarquías y permisos por comunidad;
-- sistema de puntos internos para compras y recompensas;
-- perfiles de usuario y personalización de temas, avatares y tarjetas;
-- moderación automática mediante reglas, filtros y acciones configurables;
-- canales de voz y llamadas como objetivo técnico pendiente de una infraestructura dedicada;
-- conexión e interoperabilidad con otras plataformas mediante APIs y webhooks;
-- acceso mediante web adaptable y instalables para móvil, Windows y Linux;
-- modelo de precios accesibles, con funciones básicas gratuitas y ventajas opcionales.
+### Cuentas y experiencia personal
 
-**No incluye inicialmente:**
+- Registro e inicio de sesión, sesiones, invitaciones y ajustes de cuenta.
+- Perfiles con avatar, biografía, temas, insignias, colores y elementos de personalización.
+- Gestión de dispositivos, preferencias, privacidad y solicitudes sociales.
+- Recuperación y comunicaciones por correo cuando se configura un proveedor compatible.
+- Verificación en dos pasos (2FA) para las cuentas que la habilitan.
+- Barreras y controles de edad asociados al requisito de edad mínima del proyecto, fijado en 16 años. Su configuración y el cumplimiento legal deben revisarse antes de abrir el servicio al público.
 
-- cifrado de extremo a extremo;
-- notificaciones móviles Web Push con la aplicación cerrada;
-- una infraestructura de varios procesos o una base de datos distribuida;
-- pruebas reales de Electron en todos los sistemas operativos;
-- aceptación legal, fiscal o contable como asesoramiento jurídico;
-- publicidad comercial real y cobros reales hasta configurar pasarela y documentación legal.
+### Comunidades y comunicación
 
-**Limitación arquitectónica:** el servidor está diseñado inicialmente con un proceso de Python y almacenamiento en memoria para tiempo real y límites. Esto es adecuado para cientos de usuarios, pero podría requerir rediseño si se pretende usar con miles o millones.
+- Comunidades —denominadas también espacios en la aplicación— con categorías y canales.
+- Roles jerárquicos y permisos por comunidad y canal; invitaciones, solicitudes de acceso y sanciones.
+- Mensajes directos y conversaciones de grupo, con menciones, respuestas, edición, reacciones, mensajes fijados y búsqueda.
+- Foros, hilos, encuestas, eventos y avisos, según el tipo de canal o función.
+- Archivos multimedia, GIF, imágenes, avatares, emojis y otros elementos de presentación.
+- Presencia, estados, indicadores de escritura, notificaciones y actualizaciones en tiempo real.
+- Canales de voz y llamadas privadas con audio y vídeo mediante WebRTC. El servidor coordina la señalización, mientras que los medios se intercambian entre los dispositivos. El cifrado de extremo a extremo descrito para voz y vídeo no equivale a cifrar de extremo a extremo los mensajes almacenados.
+- Notificaciones Web Push cuando el usuario las activa y el navegador y el servidor están configurados para ello.
+
+### Participación, personalización y economía interna
+
+- Niveles, reputación, insignias, misiones, recompensas y monedas virtuales de la plataforma, como Bits.
+- Tienda de elementos de perfil y ventajas que pueden depender del plan.
+- Suscripciones y regalos con integración de Stripe en el servidor; el cobro real requiere claves, configuración de precios y webhooks válidos.
+- Centro de contenido, comunidades destacadas, actualizaciones, eventos y páginas públicas.
+- Funciones opcionales como anuncios propios o recompensados y traducción, sujetas a ajustes y servicios configurados.
+
+### Moderación, soporte y automatización
+
+- Denuncias, tickets de soporte, sanciones, filtros y herramientas de moderación automática.
+- Detección de comportamientos que podrían corresponder a cuentas automatizadas, con herramientas de revisión.
+- Panel de Staff independiente de la interfaz del chat, con gestión de usuarios, comunidades, personal, seguridad, pagos, copias, estadísticas y auditoría.
+- Plataforma de bots, panel de desarrolladores, bots autorizados y webhooks para integrar eventos de otras herramientas.
+- Tareas programadas y herramientas de bienvenida que el personal puede configurar.
+- Página de estado independiente con servicios, incidencias y mantenimientos.
+
+Los controles automáticos ayudan a ordenar y revisar contenido, pero no sustituyen la supervisión humana ni garantizan que se detecten todos los casos. Las opciones de pago, correo, análisis externo, voz o traducción requieren revisar sus dependencias y políticas antes de usarlas en producción.
+
+## 1.4. Delimitación y límites conocidos
+
+- La interfaz web es la aplicación principal. La PWA permite instalarla desde navegadores compatibles; el cliente Electron ofrece una ventana de escritorio para Windows y Linux. No se describe aquí una aplicación móvil nativa.
+- La mensajería de texto no cuenta con cifrado de extremo a extremo: el servicio procesa y almacena mensajes para prestar funciones de chat, búsqueda y moderación. Las conexiones de voz/vídeo y las notificaciones push tienen mecanismos de cifrado propios, que no deben confundirse con el cifrado de los mensajes.
+- Las salas WebRTC entre pares tienen límites de escala: el tráfico multimedia se reparte entre los participantes y no lo retransmite un servidor de medios central. Las redes restrictivas pueden requerir un servicio TURN.
+- La aplicación se ejecuta con un único proceso de servidor porque parte del estado de tiempo real se mantiene en memoria. Añadir réplicas no es una ampliación directa: antes habría que diseñar almacenamiento compartido del estado y probar la compatibilidad con SQLite.
+- La presencia, las conexiones en vivo y algunos límites dependen del proceso activo; un reinicio puede interrumpir conexiones, aunque el cliente pueda reconectarse.
+- El código contempla integraciones y controles, pero no acredita por sí mismo la configuración real de producción, el cumplimiento legal, la disponibilidad del servicio ni la recepción de pagos.
 
 <div style="page-break-after: always;"></div>
 
 # 2. Análisis del sector productivo y entorno empresarial
 
-## 2.1. Caracterización de la entidad y usuarios
+## 2.1. Usuarios y necesidades
 
-Hikarune puede utilizarse como red comunitaria general, como plataforma de comunicación para proyectos y grupos pequeños y como espacio de contacto directo para empresas locales. Estas empresas pueden acercarse a usuarios potenciales, mostrar catálogos, presentar novedades y abrir conversaciones sin intermediarios ni pasos innecesarios. Los usuarios pueden llegar directamente a la comunidad de la empresa desde enlaces, invitaciones o búsquedas, acceder a sus productos y contactar con ella.
+| Perfil | Necesidades principales |
+|---|---|
+| Jóvenes y estudiantes | Conversar, participar en grupos y personalizar su perfil |
+| Usuarios y comunidades | Canales organizados, roles, eventos y herramientas de participación |
+| Creadores y administradores | Moderar contenido, gestionar miembros y mantener una identidad reconocible |
+| Empresas locales | Presentar novedades y catálogos, atender a su comunidad y facilitar el contacto |
+| Personal técnico | Desplegar, actualizar, respaldar y diagnosticar el servicio |
 
-La plataforma ofrece a las empresas múltiples herramientas de administración y decoración: perfiles públicos, insignias, roles, canales, banners, colores, eventos, catálogo visual, respuestas automatizadas y moderación. Así pueden diferenciarse de la competencia, crear una identidad reconocible y organizar la relación con su comunidad.
+El público previsto para la propuesta académica es de 16 a 35 años. Hikarune también puede emplearse como plataforma comunitaria para asociaciones, proyectos u organizaciones pequeñas. Esta orientación no implica que el sistema sustituya a una tienda electrónica, CRM o herramienta profesional de soporte.
 
-| Perfil | Edad aproximada | Necesidad principal |
-|---|---:|---|
-| Estudiantes y jóvenes | 16–18 años | Participar con seguridad, descubrir comunidades y comunicarse desde el móvil |
-| Usuarios jóvenes | 18–25 años | Personalizar perfiles, compartir contenido y crear grupos de interés |
-| Creadores y administradores | 16–35 años | Gestionar comunidades, moderar y programar actividades |
-| Profesionales | 25–35 años | Comunicación rápida, privacidad, organización y automatización |
-| Personal técnico | Todos los rangos indicados | Despliegue, mantenimiento, copias, seguridad y soporte |
-| Empresas locales | 16–35 años de sus clientes | Mostrar catálogos, atender usuarios, publicar novedades y diferenciar su comunidad |
+## 2.2. Organización funcional
 
-El rango comienza en 16 años. El registro debe impedir que menores de esa edad creen una cuenta y debe comprobar edad mínima, términos, política de privacidad y límites de comunidad.
+- **Operador de la plataforma:** mantiene el servidor, dominios, copias y configuración general.
+- **Personal de Staff:** atiende moderación, soporte, cuentas, seguridad y tareas administrativas según sus permisos.
+- **Administración de comunidad:** configura canales, roles e invitaciones de su espacio.
+- **Moderación de comunidad:** aplica las normas y utiliza las herramientas disponibles para su comunidad.
+- **Desarrolladores de bots:** integran automatizaciones autorizadas mediante las funciones que ofrece la plataforma.
+- **Usuarios:** participan en comunidades, conversaciones, eventos y funciones sociales.
 
-## 2.2. Organigrama funcional
+Los roles de una comunidad y los permisos del panel Staff son ámbitos diferentes. El panel de Staff está diseñado para las responsabilidades de la plataforma, no como una pantalla adicional de administración del chat para todos los usuarios.
 
-- **Propietario o operador:** administra la plataforma y los dominios.
-- **Personal de Staff:** mantiene usuarios, comunidades, seguridad, pagos y auditoría.
-- **Administrador de comunidad:** configura canales, roles y permisos dentro de su espacio.
-- **Moderador:** atiende sanciones, contenido y registro de auditoría.
-- **Desarrollador de bots:** crea o gestiona bots autorizados para su comunidad.
-- **Usuario:** participa en chats, perfiles y comunidades.
+## 2.3. Oportunidad y propuesta de valor
 
-## 2.3. Necesidades y oportunidades
+Hikarune reúne en un mismo proyecto comunicación, identidad visual y gestión comunitaria. Su carácter autoalojable permite al operador decidir dónde se ejecuta el servicio y cómo se realizan las copias. Para una empresa local, una comunidad puede convertirse en un canal directo para publicar novedades, mostrar productos y responder preguntas.
 
-- comunicación rápida desde navegador o aplicación de escritorio;
-- comunidades temáticas y canales organizados;
-- identidad visual personal mediante perfiles, insignias y roles;
-- moderación comprensible sin convertir a todos los usuarios en administradores;
-- privacidad y control sobre archivos, solicitudes y bloqueos;
-- disponibilidad y actualización sencilla;
-- monetización opcional mediante suscripciones, Bits y ventajas;
-- posibilidad de crecer a nuevas funciones sin cambiar el núcleo desde cero.
+La propuesta de valor se apoya en:
 
-La oportunidad técnica consiste en reunir las funciones básicas de una plataforma social, pero conservando la propiedad del servidor y reduciendo la dependencia de terceros para el almacenamiento y la administración.
+- personalización visual de perfiles y comunidades;
+- organización de conversaciones por canales, hilos y grupos;
+- controles administrativos y de moderación en un panel separado;
+- acceso desde web, PWA y escritorio;
+- posibilidad de adaptar y ampliar el servicio desde el código fuente.
 
-## 2.4. Marco legal y normativa
+Frente a plataformas sociales consolidadas, el proyecto requiere más responsabilidad técnica: mantenimiento del servidor, supervisión, gestión de datos, atención a incidentes y configuración de proveedores. La propiedad de la infraestructura no elimina esas obligaciones.
 
-- **RGPD y LOPDGDD:** mensajes, IP, imágenes, correos y perfiles son datos personales. Deben aplicarse minimización, finalidad documentada, derechos ARCO, conservación limitada y medidas de seguridad.
-- **Protección de menores:** se debe fijar y comprobar la edad mínima, aplicando controles de acceso y revisión si cambia la normativa correspondiente.
-- **Ley de Servicios Digitales:** se debe valorar si el tamaño y las funciones del servicio requieren procedimientos de notificación, moderación y resolución de conflictos.
-- **LSSI-CE:** el acceso público requiere identificación del prestador, aviso legal, política de privacidad y cookies donde proceda.
-- **Derecho de propiedad intelectual:** los GIF, imágenes, música y archivos deben contar con autorización o licencia apropiada.
-- **Seguridad de menores:** moderación, bloqueo, denuncia, no difusión pública innecesaria de datos y educación en privacidad.
-- **Cifrado y responsabilidad:** el operador puede leer mensajes porque no existe cifrado de extremo a extremo; esta limitación debe declararse de forma clara.
+## 2.4. Consideraciones legales y de privacidad
 
-El proyecto no sustituye asesoramiento jurídico. Antes del lanzamiento público deben revisarse el aviso legal, los términos, la política de privacidad, el tratamiento de menores y los servicios opcionales de pago.
+El operador debe revisar, con asesoramiento apropiado, las obligaciones que puedan aplicar a su caso, entre ellas:
+
+- Reglamento General de Protección de Datos (RGPD) y LOPDGDD: base jurídica, transparencia, minimización, conservación, seguridad y atención de derechos.
+- Normas de servicios digitales, comercio electrónico y comunicaciones aplicables en España y la Unión Europea.
+- Protección de menores y aplicación de la edad mínima definida para el servicio.
+- Derechos de autor y licencias del contenido publicado por usuarios, empresas y administradores.
+- Información clara sobre moderación, reportes, pagos, cookies, proveedores externos y tratamiento de datos.
+
+Esta memoria es documentación académica y técnica; no constituye asesoramiento jurídico. Los textos legales, edades, flujos de consentimiento y procesos de respuesta deben revisarse antes de la explotación pública.
+
+## 2.5. Análisis DAFO
+
+| Tipo de factor | Aspectos positivos | Aspectos negativos |
+|---|---|---|
+| **Interno** | **Fortalezas:** control de la infraestructura; funciones comunitarias y administrativas integradas; pruebas, documentación y herramientas de copia. | **Debilidades:** un proceso y SQLite limitan la expansión horizontal; muchas funciones aumentan la complejidad; algunas requieren proveedores externos. |
+| **Externo** | **Oportunidades:** demanda de espacios comunitarios propios; posibilidad de adaptar el servicio a asociaciones, creadores y empresas locales. | **Amenazas:** competencia consolidada; incidentes de seguridad o abuso; cambios legales, costes variables y crecimiento que supere la capacidad del diseño actual. |
 
 <div style="page-break-after: always;"></div>
 
 # 3. Estudio de viabilidad técnica y arquitectura del sistema
 
-## 3.1. Recopilación de información
+## 3.1. Arquitectura general
 
-### Sistema operativo y servidor
+La aplicación está organizada como un servicio web de servidor único con varias interfaces cliente. El servidor Python expone la API y sirve la aplicación web; la base de datos y los archivos persistentes se guardan en un directorio de datos.
 
-| Opción | Ventajas | Desventajas | Decisión |
-|---|---|---|---|
-| Ubuntu/Debian | Paquetes, documentación y soporte extendido | Administración Linux necesaria | Seleccionada |
-| Windows Server | Integración con servicios Microsoft | Coste y menor adaptación al despliegue | No seleccionada |
+```text
+Navegador / PWA ───────────────┐
+Cliente de escritorio Electron ├── HTTPS / proxy ── Servidor Hikarune
+Panel Staff / panel de bots ───┘                       ├── API y tiempo real
+                                                       ├── SQLite
+                                                       └── Archivos y copias
+```
 
-### Contenedor frente a instalación directa
+En un despliegue con Docker, el proxy inverso recibe las conexiones públicas y las dirige a los servicios correspondientes. La configuración de ejemplo incluye también páginas estáticas separadas, monitorización y servicios opcionales. Un proxy inverso y los servicios concretos presentes pueden variar entre instalaciones.
 
-| Criterio | Docker Compose | Instalación sin Docker |
-|---|---|---|
-| Portabilidad | Alta | Media |
-| Actualización | Reproducible y reversible | Se deben copiar archivos y reiniciar el servicio |
-| Complejidad | Media | Baja o media |
-| Persistencia | Volúmenes `hikarune-data` | Directorio `/var/lib/hikarune` |
-| Adecuación | Alta para producción modular | Alta como alternativa existente |
+## 3.2. Tecnologías y componentes
 
-### Base de datos
+| Capa | Tecnología y responsabilidad |
+|---|---|
+| Servidor | Python, Starlette y Uvicorn para la API, páginas y ciclo de vida de la aplicación |
+| Base de datos | SQLite en modo WAL, con migraciones y persistencia en disco |
+| Cliente web | HTML, CSS y JavaScript modular; incluye modos adaptable e instalable como PWA |
+| Tiempo real | Eventos del servidor mediante conexiones persistentes; presencia y parte del estado residen en memoria |
+| Cliente de escritorio | Electron; carga la aplicación web del servidor y añade funciones de ventana y bandeja |
+| Panel Staff | Interfaz web independiente y rutas protegidas con controles de acceso y permisos |
+| Panel de bots | Interfaz para desarrolladores, activable mediante configuración |
+| Despliegue | Docker y Docker Compose como vía principal documentada; existen también archivos de instalación con systemd/nginx |
+| Páginas auxiliares | Página de estado estática; otros sitios informativos pueden alojarse fuera de este repositorio |
 
-Se utiliza SQLite por su simplicidad, ausencia de servidor externo y capacidad para el alcance inicial del proyecto. Las migraciones se ejecutan al arrancar y permiten conservar datos entre actualizaciones.
+## 3.3. Estructura del repositorio
 
-Idea planteada: Almacenamiento de cpias externas en cloudfare (hasta 10GB gratuitos) con eliminación automática de las copias con más de 7 meses de existencia.
+| Ruta | Contenido y función |
+|---|---|
+| `server/` | Aplicación Python, comandos de administración, dependencias, datos locales de desarrollo y pruebas |
+| `server/hikarune/` | Módulos de API, cuentas, comunidades, mensajes, voz, moderación, Staff, pagos, copias y otras funciones del servidor |
+| `server/tests/` | Pruebas automatizadas de API, seguridad, moderación, pagos simulados, migraciones y funciones auxiliares |
+| `web/` | Interfaz principal, hojas de estilo, módulos JavaScript, recursos, sonidos, manifiesto PWA y service worker |
+| `staffweb/` | Interfaz independiente del panel de administración y moderación |
+| `botsweb/` | Interfaz del panel de desarrolladores de bots |
+| `desktop/` | Aplicación Electron, ventana de conexión, integración con el escritorio y configuración de empaquetado |
+| `deploy/` | Archivos de despliegue, proxy, Docker, mantenimiento, diagnóstico y recuperación |
+| `docs/` | Guías de usuario técnico, seguridad, correo, Staff, voz, copias, pruebas y despliegue |
+| `statuspage/` | Página estática de estado del servicio |
+| `tools/` | Herramientas de traducción, comprobaciones CSS, publicación y recursos de interfaz |
+| `data/` | Directorio de datos y archivos locales; no forma parte del código que se sirve al usuario |
+| `Dockerfile` | Construcción del contenedor del servidor y las interfaces que sirven sus rutas |
+| `automatizar_subida_hikarune.ps1` | Ayudante de automatización de publicación desde Windows |
+| `README.md` | Descripción general y guías de instalación y uso |
 
-**Riesgo:** SQLite no es adecuado por sí solo para escribir simultáneamente desde miles de usuarios. Antes de superar el alcance inicial se debe medir carga y decidir entre optimización, caché, replicas o migración a otro motor.
+La lista es orientativa; los archivos de datos locales, cachés y salidas generadas no deben confundirse con componentes necesarios para compilar o desplegar el servicio.
 
-## 3.2. Arquitectura funcional
+## 3.4. Flujo de funcionamiento
 
-- **Servidor:** API Python, autenticación, sesiones, permisos y tareas periódicas.
-- **Cliente web:** HTML, CSS y JavaScript modular servido desde `web/`.
-- **App de escritorio:** Electron con actualizaciones mediante repositorio público de releases.
-- **Landing:** sitio público `hikarune.online` con enlaces de descarga e invitación.
-- **Panel Staff:** interfaz separada en `staffweb/`, protegida por Cloudflare Access y JWT.
-- **Proxy:** terminación TLS, redirección, cabeceras y límites de subida.
-- **Persistencia:** base de datos, avatares, archivos, GIF, configuraciones y copias.
+1. El usuario abre la web o el cliente Electron, que muestra el sitio servido por Hikarune.
+2. El cliente se comunica con la API mediante HTTPS. Las acciones se validan en el servidor; la interfaz no se considera autoridad para conceder permisos.
+3. El servidor comprueba identidad, sesión, permisos, límites y datos de la operación.
+4. Los cambios persistentes se guardan en SQLite y, cuando corresponde, en el almacenamiento de archivos.
+5. Las novedades de chat y presencia se envían a clientes conectados mediante eventos SSE (Server-Sent Events). Si no hay conexión, algunas notificaciones pueden llegar por Web Push si está activado.
+6. Los procesos periódicos del servidor realizan tareas como limpieza, notificaciones, actualizaciones de estado, copias u otras funciones que estén habilitadas.
+7. El panel Staff y el panel de bots ofrecen interfaces separadas. Sus rutas y permisos dependen de la configuración de cada instalación.
 
-## 3.3. Topología de dominios y puertos
+## 3.5. Persistencia, copias y recuperación
 
-| Elemento | Dominio o puerto | Uso |
-|---|---|---|
-| Aplicación | `hikarune.online` / `chat.hikarune.online` | Cliente web y API |
-| Staff | `mod.hikarune.online` | Administración separada |
-| Desarrolladores | `dev.hikarune.online` opcional | Panel de bots |
-| Público interno | Puerto 8750 solo en loopback o red Docker | Aplicación Python |
-| HTTPS | 443/TCP | Acceso público cifrado |
-| HTTP | 80/TCP | Certificado y redirección a HTTPS |
+SQLite almacena cuentas, comunidades, permisos, mensajes, configuración y otros datos estructurados. Los archivos subidos se conservan en almacenamiento persistente aparte de los recursos estáticos. Las migraciones acompañan a las versiones del servidor para evolucionar el esquema de datos.
 
-`chat.hikarune.online` puede redirigir a `hikarune.online` conservando una sesión válida mediante un código temporal.
+El proyecto incluye utilidades de copia, comprobación y recuperación. Puede configurarse una copia cifrada externa compatible con almacenamiento de objetos, además de conservar copias locales. La protección real depende de configurar el destino, guardar las claves fuera del servidor y ensayar la restauración. Tener una copia creada no demuestra que sea recuperable.
 
-## 3.4. Seguridad técnica
+Las actualizaciones del servidor sustituyen el código y pueden ejecutar migraciones. Volver a una versión anterior no revierte automáticamente los cambios de la base de datos; por ello, el procedimiento debe conservar copias y comprobar la compatibilidad antes de una actualización.
 
-- contraseñas con scrypt;
-- sesión aleatoria guardada solo como hash;
-- cookies `HttpOnly`, `Secure` y `SameSite`;
-- comprobación CSRF por origen;
-- cabeceras CSP, `nosniff` y protección contra incrustación;
-- límites de intentos de inicio de sesión;
-- registro, recuperación y confirmación de correo opcionales;
-- TOTP y códigos de recuperación;
-- validación de archivos por contenido y nombre;
-- sandbox para mostrar archivos;
-- escaneado opcional con ClamAV o servicio externo;
-- autorización de roles por servidor, comunidad y canal;
-- registro de auditoría y panel Staff separado;
-- límites de subida ajustados al plan o ventaja PRO.
+## 3.6. Seguridad y privacidad: resumen de diseño
 
-**Riesgos conocidos:** 
-- Cloudflare puede limitar subidas (el máximo que podrá llegar a subir un usuario es hasta 1GB)
-- Un solo proceso mantiene datos en memoria (limitación fisica)
-- El servidor puede leer mensajes (es intencionado para poder aplicar sistemas de filtrado y moderación automática a escala general)
-- No existe cifrado de extremo a extremo
+La implementación contiene controles en distintas capas, entre ellos:
+
+- almacenamiento de contraseñas mediante derivación segura y sesiones representadas por credenciales no almacenadas en claro;
+- cookies con atributos de protección, controles de origen/CSRF, cabeceras de seguridad y limitación de intentos;
+- comprobación de permisos en el servidor y separación entre administración de comunidad y administración de plataforma;
+- validación de archivos y tipos admitidos, controles de almacenamiento y análisis antivirus configurable;
+- auditoría de acciones administrativas, controles de acceso al panel y opciones de autenticación en dos pasos;
+- copias de seguridad y opción de cifrado para copias externas;
+- cifrado de medios de voz/vídeo entre participantes y cifrado de las notificaciones Web Push según sus protocolos.
+
+Estos controles reducen riesgos, pero no garantizan seguridad absoluta. Requieren configuración correcta, actualizaciones, supervisión y pruebas. Los mensajes de texto no están cifrados de extremo a extremo en el modelo actual; el operador debe explicarlo a los usuarios.
+
+## 3.7. Despliegue y dominios
+
+El flujo de producción documentado usa un servidor Linux, Docker Compose y un proxy inverso con HTTPS. El mismo repositorio también contiene una vía de instalación directa con systemd y nginx, que es una alternativa de despliegue, no un segundo requisito para ejecutar la aplicación.
+
+En las instalaciones pueden separarse los dominios públicos del chat, Staff, desarrolladores, archivos y estado. La configuración por nombres de host permite servir paneles específicos; su uso y su protección externa dependen del despliegue. No se incluyen aquí direcciones IP, nombres de host internos, claves, tokens ni credenciales.
+
+## 3.8. Viabilidad y límites de escalado
+
+El stack puede desplegarse en un servidor Linux de recursos modestos para una comunidad piloto o de tamaño limitado. SQLite y el estado en memoria reducen la complejidad operativa inicial, pero también limitan la concurrencia y la expansión horizontal.
+
+Para aumentar el número de usuarios primero se deben medir carga, latencia, almacenamiento, conexiones simultáneas y consumo de recursos. Si el servicio necesitara varias réplicas, habría que diseñar y probar el estado compartido, el enrutamiento del tiempo real, los límites distribuidos y una estrategia de base de datos. No basta con aumentar el número de procesos.
 
 <div style="page-break-after: always;"></div>
 
 # 4. Estimación de recursos y presupuesto económico inicial
 
+Las cifras siguientes son una estimación académica. Los precios cambian según proveedor, ubicación, capacidad, tráfico y nivel de servicio. No representan contratos ni costes verificados de una instalación concreta.
+
 ## 4.1. Recursos materiales
 
-| Recurso | Cantidad | Necesidad | Coste estimado |
-|---|---:|---|---:|
-| Servidor VPS o de montaje propio | 1 | Docker, Python, nginx y almacenamiento persistente | 0€/mes |
-| Dominio principal y dominio Staff | 2–3 | DNS y certificados | 13-25€/año |
-| Copias de seguridad externas | 1 servicio | Base de datos y archivos fuera del servidor | 0€/mes |
-| Certificado TLS | 1 | Let's Encrypt o proveedor incluido | 0 € |
-| Equipo de administración | 1 | Configuración y mantenimiento | Desconocido (no requiere trabajadores por el momento) |
-| Disco adicional o almacenamiento remoto | Según uso | Datos, archivos y copias | 4,65€/mes x cada 100GB |
+| Recurso | Necesidad | Estimación orientativa |
+|---|---|---|
+| Servidor VPS o equipo propio | Servir la aplicación, base de datos y archivos | Desde coste bajo mensual; depende de CPU, RAM y disco |
+| Dominio y DNS | Publicar el servicio y, si conviene, separar paneles | Coste anual variable según extensión |
+| Almacenamiento de copias | Mantener una copia fuera del servidor | Puede tener cuota gratuita limitada y coste por uso |
+| Certificado HTTPS | Proteger el tráfico | Puede obtenerse sin coste mediante una autoridad gratuita |
+| Equipo de desarrollo y administración | Programación, pruebas y mantenimiento | Recurso propio; no se ha valorado como salario |
+| Conectividad y almacenamiento adicional | Transferencias y crecimiento de archivos | Variable según uso y proveedor |
 
 ## 4.2. Recursos software
 
-| Componente | Licencia o coste |
-|---|---:|
-| Ubuntu/Debian, Python, nginx, Docker, SQLite | 0€ |
-| Let's Encrypt/certbot | 0€ |
-| GitHub Actions y releases públicos | 0€ |
-| Electron y Node.js | 0€ |
-| LibreTranslate opcional | 0€ |
-| Giphy opcional | Plan Gratuito 0€ |
-| Stripe | 1% de cada transacción |
-| Cloudflare | 0€ |
+| Componente | Situación económica general |
+|---|---|
+| Python, SQLite, Starlette y Uvicorn | Software de código abierto; revisar licencias y versiones |
+| Docker, nginx y Linux | Herramientas disponibles sin coste de licencia en sus ediciones comunitarias |
+| Electron y Node.js | Herramientas disponibles sin coste de licencia |
+| Correo, pagos, traducción, antivirus y almacenamiento externo | Pueden requerir cuenta, límites gratuitos, suscripción o pago por uso |
+| Monitorización y dominio | Dependen de los servicios elegidos para el despliegue |
 
-## 4.3. Recursos humanos
+Las comisiones de Stripe y los costes de correo, almacenamiento o infraestructura dependen del proveedor y del país. Deben consultarse en sus tarifas vigentes antes de presupuestar una explotación.
 
-| Fase | Tarea | Horas orientativas |
+## 4.3. Recursos humanos y planificación
+
+| Fase | Trabajo | Esfuerzo orientativo |
 |---|---|---:|
-| Análisis y requisitos | Definir alcance, usuarios y riesgos | 15 |
-| Diseño técnico | Arquitectura, dominios y seguridad | 20 |
-| Servidor | API, base de datos y migraciones | 50 |
-| Cliente web | Interfaces, chat y responsive | 50 |
-| Staff y moderación | Panel, permisos y auditoría | 25 |
-| Despliegue | Docker, nginx, DNS y certificado | 15 |
-| Copias y actualizaciones | Scripts y recuperación | 12 |
-| Pruebas | Funcionales, seguridad y carga | 20 |
-| Documentación | Manual técnico y guía de usuario | 15 |
-| **Total orientativo** | | **222 h** |
+| Análisis | Requisitos, público, alcance y riesgos | 15 h |
+| Diseño | Arquitectura, datos, permisos e interfaces | 20 h |
+| Servidor | API, persistencia, autenticación y migraciones | 50 h |
+| Interfaces | Cliente web, Staff y experiencia adaptable | 50 h |
+| Funciones sociales | Comunidades, mensajería y personalización | 35 h |
+| Despliegue y operación | Contenedores, proxy, copias y actualización | 20 h |
+| Pruebas | Pruebas automatizadas y comprobaciones manuales | 20 h |
+| Documentación | Guías técnicas y memoria académica | 15 h |
+| **Total orientativo** | La dedicación real depende del alcance de cada versión | **225 h** |
 
-## 4.4. Costes recurrentes
+## 4.4. Modelo de sostenibilidad
 
-Los costes recurrentes pueden incluir:
-
-- VPS o servidor;
-- dominio;
-- almacenamiento externo;
-- correo electrónico;
-- traducción opcional;
-- monitorización;
-- certificado, si no es Let's Encrypt;
-- pasarela de pagos, comisiones y eventos legales;
-- soporte y mantenimiento.
-
-## 4.5. Financiación
-
-Financiación propia junto a suscripciones activas de usuarios (suscripciones mensuales).
+La plataforma puede mantenerse mediante financiación propia y, si se configura, planes opcionales y ventajas de pago. La suscripción, la tienda y los pagos solo son sostenibles si se habilitan correctamente las pasarelas, se informa a los usuarios y se atienden las obligaciones fiscales y de consumo.
 
 <div style="page-break-after: always;"></div>
 
@@ -292,74 +313,95 @@ Financiación propia junto a suscripciones activas de usuarios (suscripciones me
 
 ## 5.1. Metodología
 
-Se propone una metodología iterativa: instalar el mínimo funcional, probarlo, corregir fallos, añadir funciones y volver a probar antes de publicar.
+El proyecto se desarrolla de forma iterativa: se define una función, se implementa en servidor e interfaz, se prueba, se integra y se documenta. Las versiones incrementales permiten corregir comportamiento sin tener que esperar a completar toda la plataforma.
 
-| Fase | Trabajo | Resultado |
+| Fase | Actividades | Resultado esperado |
 |---|---|---|
-| 1. Requisitos | Usuarios, funciones, edad, datos y legislación | Alcance aprobado |
-| 2. Diseño | Arquitectura, dominios, base de datos y permisos | Plano técnico |
-| 3. Despliegue base | Docker, nginx, HTTPS y persistencia | Sistema accesible |
-| 4. Backend | API, cuentas, mensajes y migraciones | Funciones principales |
-| 5. Cliente web | Chat, perfiles, comunidades y móvil | Interfaz operativa |
-| 6. Administración | Staff, auditoría, sanciones y seguridad | Administración separada |
-| 7. Pruebas | Funcionales, regresión, carga y recuperación | Errores corregidos |
-| 8. Producción | Copia, actualización y seguimiento | Servicio publicado |
+| 1. Requisitos | Identificar perfiles, necesidades, datos y límites | Alcance y prioridades |
+| 2. Diseño | Separar cliente, servidor, persistencia y despliegue | Arquitectura comprensible |
+| 3. Base funcional | Cuentas, API, comunidades y almacenamiento | Servicio utilizable en entorno de prueba |
+| 4. Interfaz y tiempo real | Chat, presencia, navegación y accesibilidad | Experiencia interactiva |
+| 5. Administración | Permisos, Staff, moderación, auditoría y soporte | Operación diferenciada |
+| 6. Funciones complementarias | Bots, pagos, voz, PWA, escritorio y notificaciones | Capacidades sujetas a configuración |
+| 7. Validación | Pruebas, revisión de errores y documentación | Versión revisada |
+| 8. Despliegue | Copias, publicación, monitorización y actualización | Instalación mantenible |
 
-## 5.2. Indicadores de calidad
+## 5.2. Pruebas y control de calidad
 
-| Área | Indicador objetivo | Comprobación |
-|---|---|---|
-| Disponibilidad | Al menos 99 % en fase piloto; meta final 99,9 % | Monitorización y registros |
-| HTTPS | 100 % de respuestas públicas por 443 | Prueba de DNS y certificado |
-| Actualización | 100 % conserva base de datos y archivos | Restaurar una copia en una maqueta |
-| Acceso no autorizado | Ningún puerto distinto de 80/443 expuesto directamente | Escaneo externo |
-| Archivos | 100 % rechazados según reglas configuradas | Pruebas con ejecutable y archivo cambiado de extensión |
-| Permisos | Una prueba por operación crítica | Pruebas de dueño, administrador, moderador y usuario |
-| Auditoría | Cada acción Staff aparece una vez | Comparar acción y registro |
-| Migración | Una actualización de prueba no pierde datos | Copiar datos, migrar y restaurar |
-| Rendimiento | Respuesta adecuada con al menos el volumen acordado | Prueba local y medición P95 |
-| Seguridad móvil | Sin desbordamientos horizontales a 390 px | Prueba visual en Inicio, chat y ajustes |
-| Edad mínima | Usuarios menores de 16 bloqueados | Prueba de registro y revisión de formularios y políticas |
+El repositorio incluye pruebas automatizadas en `server/tests/` para áreas como la API, contraseñas, controles de seguridad, personal de Staff, pagos simulados, copias, moderación y nombres. El conjunto de pruebas ayuda a detectar regresiones; no sustituye pruebas de aceptación, auditorías externas ni validación del servidor real.
 
-## 5.3. Pruebas propuestas
+| Área | Comprobación propuesta |
+|---|---|
+| Cuentas | Registro, inicio, sesiones, recuperación y 2FA según configuración |
+| Permisos | Probar las acciones con cuentas de distintos roles y comunidades |
+| Mensajes | Envío, respuesta, reacción, archivos, búsqueda y eventos en vivo |
+| Moderación | Revisar denuncias, filtros, colas y trazabilidad administrativa |
+| Persistencia | Reiniciar y comprobar datos; ensayar copia y restauración en entorno aislado |
+| Archivos | Validar límites, formatos y comportamiento del análisis configurado |
+| Cliente adaptable | Revisar anchos móviles, teclado y estados de carga/error |
+| Despliegue | Verificar HTTPS, healthcheck, volúmenes y acceso a los paneles |
+| Pagos e integraciones | Usar entornos de prueba y webhooks simulados antes de activar servicios reales |
+| Rendimiento | Medir carga y latencia con escenarios definidos y datos de prueba |
 
-- registro y inicio de sesión;
-- cambio de contraseña y doble factor;
-- creación de comunidad y canal;
-- permisos de propietario, administrador y usuario;
-- subir y eliminar archivos;
-- subir GIF, avatar o imagen;
-- enviar mensajes privados y solicitudes;
-- bloquear y desbloquear usuarios;
-- ejecutar moderación y revisar auditoría;
-- probar mensajes lentos, encuestas y programaciones;
-- actualizar el contenedor y restaurar una copia;
-- comprobar que el puerto 8750 no queda expuesto;
-- comprobar HTTPS, certificados y cabeceras;
-- comprobar el responsive a 390 px;
-- probar que no se heredan preferencias entre cuentas;
-- revisar que el cambio de edad mínima se aplica antes del registro.
+## 5.3. Riesgos y mitigaciones
+
+| Riesgo | Medida prevista |
+|---|---|
+| Pérdida o corrupción de datos | Copias independientes y simulacros periódicos de restauración |
+| Error durante una actualización | Copia previa, healthcheck y procedimiento documentado de recuperación |
+| Uso indebido de cuentas o permisos | Autorización en servidor, roles, 2FA y auditoría |
+| Archivos dañinos o inapropiados | Validación, límites y análisis configurable con revisión humana |
+| Caída del único servidor | Monitorización, alertas y recuperación; una copia no proporciona alta disponibilidad |
+| Escalado más allá del diseño inicial | Medir antes de aumentar concurrencia o añadir réplicas |
+| Dependencia de proveedores | Documentar configuración, costes, límites y alternativas |
+| Moderación incorrecta | Revisión humana, políticas claras y mecanismos de apelación |
+
+## 5.4. Mejoras futuras
+
+Las mejoras se priorizarán según pruebas y necesidades reales. Algunas posibles líneas son mejorar las métricas de capacidad, simplificar la configuración de despliegue, ampliar accesibilidad y traducciones, automatizar pruebas de recuperación y estudiar una arquitectura distribuida solo si el crecimiento lo justifica.
+
+## 5.5. Conclusiones
+
+Hikarune integra en un mismo proyecto una aplicación de comunicación, herramientas de administración y una infraestructura autoalojable. La arquitectura actual permite describir con claridad cómo se conectan sus clientes, cómo se autorizan las acciones y dónde se conservan los datos. La separación del panel Staff y los mecanismos de copia y recuperación responden a necesidades de operación que van más allá de la interfaz del chat.
+
+El proyecto también tiene límites que condicionan su uso: la mensajería no está cifrada de extremo a extremo, el servicio se ejecuta con un único proceso y la base de datos SQLite no está planteada para escalar horizontalmente sin cambios. Además, las integraciones externas y los controles legales requieren configuración y validación por parte del operador.
+
+Por tanto, el resultado es una base funcional y ampliable para comunidades pequeñas o pilotos, no una garantía de disponibilidad, capacidad o cumplimiento para cualquier entorno. La siguiente etapa debe priorizar pruebas documentadas, restauraciones ensayadas, evaluación de carga y una revisión legal y operativa antes de ampliar el acceso público.
 
 <div style="page-break-after: always;"></div>
 
 # 6. Fuentes y documentación consultada
 
-- Documentación interna.
-- RGPD y política europea de protección de datos.
-- LOPDGDD y normas españolas aplicables.
-- Reglamento de Servicios Digitales y LSSI-CE.
-- Documentación de Docker, Docker Compose, nginx y Ubuntu/Debian.
-- Documentación de SQLite.
-- Documentación de Let's Encrypt y certbot.
-- Documentación de Cloudflare Access.
-- Documentación de Electron y electron-updater.
-- Documentación de Stripe, solo para la configuración final de pagos.
+## 6.1. Documentación del proyecto
 
-## Oportunidades comerciales locales
+- `README.md`: resumen del producto, instalación y uso.
+- `docs/GUIA-EDICION-Y-PRUEBAS-LOCALES.md`: estructura, desarrollo local y pruebas.
+- `docs/GUIA-CLIENTE-ESCRITORIO.md`: funcionamiento y publicación del cliente Electron.
+- `docs/GUIA-CORREO.md`: correo, verificación y recuperación de cuenta.
+- `docs/STAFF-DESPLIEGUE.md`: arquitectura y puesta en marcha del panel Staff.
+- `docs/MODERACION-ANTIBOTS-Y-SEGURIDAD.md`: moderación, detección automatizada y controles.
+- `docs/SEGURIDAD-SERVIDOR.md`: consideraciones de seguridad de despliegue.
+- `docs/COPIAS-Y-RECUPERACION.md`: copias, recuperación y límites de disponibilidad.
+- `docs/NOVEDADES-VOZ-TAREAS-EFECTOS.md`: voz, tareas y funciones relacionadas.
+- `docs/ESTADO-ANUNCIOS-Y-NOMBRES.md`: página de estado y otras funciones públicas.
+- `deploy/docker/docker-compose.yml` y `Dockerfile`: composición de ejemplo y construcción del servicio.
+- `server/tests/`: pruebas automatizadas del servidor.
 
-Además de las funciones básicas de una red social, Hikarune ofrece oportunidades comerciales para empresas locales:
+## 6.2. Referencias técnicas generales
 
-- contacto directo entre empresas locales y usuarios sin intermediarios innecesarios;
-- publicación y organización de catálogos, ofertas y novedades dentro de comunidades;
-- acceso abreviado a la empresa desde enlaces, invitaciones y perfiles públicos;
-- herramientas de diseño y administración para diferenciar cada comunidad y reforzar su identidad.
+- Python Software Foundation, documentación de Python: https://docs.python.org/3/
+- SQLite, documentación oficial: https://www.sqlite.org/docs.html
+- Starlette y Uvicorn, documentación oficial: https://www.starlette.io/ y https://www.uvicorn.org/
+- Docker, documentación oficial: https://docs.docker.com/
+- Electron y WebRTC, documentación oficial: https://www.electronjs.org/docs/latest/ y https://developer.mozilla.org/docs/Web/API/WebRTC_API
+- Reglamento General de Protección de Datos (Reglamento UE 2016/679): https://eur-lex.europa.eu/eli/reg/2016/679/oj
+- Ley Orgánica 3/2018, de Protección de Datos Personales y garantía de los derechos digitales: https://www.boe.es/buscar/act.php?id=BOE-A-2018-16673
+- Documentación del proveedor de pagos y de los servicios externos que se activen; sus condiciones y tarifas deben verificarse antes del despliegue.
+- Referencias durante el desarrollo:
+    - Matrix: https://matrix.org/docs/chat_basics/matrix-for-im/
+    - Cinny: https://cinny.in/
+- Apuntes personales: https://github.com/nisamov/linuxcore
+
+## Oportunidad para empresas locales
+
+Hikarune puede ofrecer a una empresa local un espacio identificable para publicar novedades, presentar un catálogo visual y conversar con una comunidad interesada. La empresa puede organizar canales, eventos y roles con una identidad propia. Esta propuesta es una posibilidad de uso del proyecto, no una garantía de captación de clientes ni de ingresos.
